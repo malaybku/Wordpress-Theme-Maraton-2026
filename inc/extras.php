@@ -1,0 +1,93 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) exit;
+
+/* ---------- Email settings and notifications ---------- */
+function bmw_email_opts() {
+	return wp_parse_args( get_option( 'bmw_email', [] ), [ 'from_name' => get_bloginfo( 'name' ), 'from_email' => '', 'notify_admin' => 0, 'admin_to' => get_option( 'admin_email' ), 'notify_participant' => 0 ] );
+}
+
+function bmw_send( $to, $subject, $body ) {
+	$o = bmw_email_opts(); $h = [ 'Content-Type: text/plain; charset=UTF-8' ];
+	if ( is_email( $o['from_email'] ) ) $h[] = 'From: ' . wp_specialchars_decode( $o['from_name'], ENT_QUOTES ) . ' <' . $o['from_email'] . '>';
+	return wp_mail( $to, $subject, $body, $h );
+}
+
+add_action( 'bmw_participant_created', function ( $id ) {
+	$o = bmw_email_opts(); $p = bmw_participant( $id ); if ( ! $p ) return;
+	if ( $o['notify_admin'] && is_email( $o['admin_to'] ) )
+		bmw_send( $o['admin_to'], '[' . bmw_get( 'event_name' ) . '] New registration ' . $p['registration_id'], "Registration ID: {$p['registration_id']}\nBIB: {$p['bib_number']}\nName: {$p['full_name']}\nCategory: {$p['race_category']}\nEntered by: " . wp_get_current_user()->display_name );
+	if ( $o['notify_participant'] && is_email( $p['email'] ) )
+		bmw_send( $p['email'], bmw_get( 'event_name' ) . ' registration confirmed', "Dear {$p['full_name']},\n\nYour registration for " . bmw_get( 'event_name' ) . " has been recorded.\n\nRegistration ID: {$p['registration_id']}\nBIB number: {$p['bib_number']}\nCategory: {$p['race_category']}\n\n" . bmw_get( 'organizer' ) );
+} );
+
+add_action( 'admin_post_bmw_save_email', function () {
+	check_admin_referer( 'bmw_save_email' );
+	if ( ! current_user_can( 'bmw_manage_settings' ) ) wp_die( 'Not allowed.', 403 );
+	update_option( 'bmw_email', [ 'from_name' => sanitize_text_field( wp_unslash( $_POST['from_name'] ?? '' ) ), 'from_email' => sanitize_email( wp_unslash( $_POST['from_email'] ?? '' ) ),
+		'notify_admin' => empty( $_POST['notify_admin'] ) ? 0 : 1, 'admin_to' => sanitize_email( wp_unslash( $_POST['admin_to'] ?? '' ) ), 'notify_participant' => empty( $_POST['notify_participant'] ) ? 0 : 1 ] );
+	$msg = 'Email settings saved.';
+	if ( ! empty( $_POST['test'] ) ) $msg .= bmw_send( wp_get_current_user()->user_email, 'Test email from ' . bmw_get( 'event_name' ), 'This is a test email.' ) ? ' Test email sent to your account address.' : ' The test email could not be sent; check your site mail setup.';
+	set_transient( 'bmw_notice_' . get_current_user_id(), [ 'success', $msg ], 120 );
+	wp_safe_redirect( admin_url( 'admin.php?page=bmw-email-settings' ) ); exit;
+} );
+
+function bmw_page_email() {
+	if ( ! current_user_can( 'bmw_manage_settings' ) ) wp_die( 'Not allowed.', 403 );
+	$o = bmw_email_opts(); echo '<div class="wrap">'; bmw_notices(); echo '<h1>Email settings</h1><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="bmw_save_email">'; wp_nonce_field( 'bmw_save_email' );
+	echo '<table class="form-table"><tr><th>From name</th><td><input class="regular-text" name="from_name" value="' . esc_attr( $o['from_name'] ) . '"></td></tr>';
+	echo '<tr><th>From email</th><td><input class="regular-text" type="email" name="from_email" value="' . esc_attr( $o['from_email'] ) . '"><p class="description">Use an address on your own domain for reliable delivery.</p></td></tr>';
+	echo '<tr><th>Notify organizers</th><td><label><input type="checkbox" name="notify_admin" value="1"' . checked( $o['notify_admin'], 1, false ) . '> Email on each new participant</label> to <input type="email" name="admin_to" value="' . esc_attr( $o['admin_to'] ) . '"></td></tr>';
+	echo '<tr><th>Confirm to participant</th><td><label><input type="checkbox" name="notify_participant" value="1"' . checked( $o['notify_participant'], 1, false ) . '> Send ID and BIB to the participant if an email was entered</label></td></tr></table>';
+	echo '<p><button class="button button-primary">Save</button> <button class="button" name="test" value="1">Save and send test email</button></p></form></div>';
+}
+
+/* ---------- Theme settings (colors, animation) ---------- */
+function bmw_theme_opts() { return wp_parse_args( get_option( 'bmw_theme', [] ), [ 'red' => '#E31E24', 'green' => '#62C52B', 'blue' => '#182EAB', 'navy' => '#101828', 'animations' => 1 ] ); }
+
+// Colors chosen in Theme Settings are attached after main.css so they override its defaults.
+add_action( 'wp_enqueue_scripts', function () {
+	$o = bmw_theme_opts();
+	wp_add_inline_style( 'bmw-main', ':root{--red:' . esc_html( $o['red'] ) . ';--green:' . esc_html( $o['green'] ) . ';--blue:' . esc_html( $o['blue'] ) . ';--navy:' . esc_html( $o['navy'] ) . ';--ink:' . esc_html( $o['navy'] ) . '}' );
+}, 20 );
+add_action( 'wp_head', function () {
+	if ( $fav = (int) bmw_get( 'favicon_id' ) ) if ( $u = wp_get_attachment_image_url( $fav, 'full' ) ) echo '<link rel="icon" href="' . esc_url( $u ) . '">' . "\n";
+}, 5 );
+add_filter( 'body_class', function ( $c ) { if ( ! bmw_theme_opts()['animations'] ) $c[] = 'no-anim'; return $c; } );
+
+add_action( 'admin_post_bmw_save_theme', function () {
+	check_admin_referer( 'bmw_save_theme' );
+	if ( ! current_user_can( 'bmw_manage_settings' ) ) wp_die( 'Not allowed.', 403 );
+	$d = bmw_theme_opts(); $o = [];
+	foreach ( [ 'red','green','blue','navy' ] as $k ) $o[ $k ] = sanitize_hex_color( wp_unslash( $_POST[ $k ] ?? '' ) ) ?: $d[ $k ];
+	$o['animations'] = empty( $_POST['animations'] ) ? 0 : 1;
+	update_option( 'bmw_theme', $o );
+	set_transient( 'bmw_notice_' . get_current_user_id(), [ 'success', 'Theme settings saved.' ], 120 );
+	wp_safe_redirect( admin_url( 'admin.php?page=bmw-theme-settings' ) ); exit;
+} );
+
+function bmw_page_theme() {
+	if ( ! current_user_can( 'bmw_manage_settings' ) ) wp_die( 'Not allowed.', 403 );
+	$o = bmw_theme_opts(); echo '<div class="wrap">'; bmw_notices(); echo '<h1>Theme settings</h1><p>Logo, hero image, contact details and social links are in Event Settings.</p><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="bmw_save_theme">'; wp_nonce_field( 'bmw_save_theme' );
+	echo '<table class="form-table">';
+	foreach ( [ 'red' => 'Primary (red)', 'blue' => 'Secondary (blue)', 'green' => 'Accent (green)', 'navy' => 'Dark (navy)' ] as $k => $l ) echo '<tr><th>' . esc_html( $l ) . '</th><td><input type="color" name="' . $k . '" value="' . esc_attr( $o[ $k ] ) . '"></td></tr>';
+	echo '<tr><th>Animations</th><td><label><input type="checkbox" name="animations" value="1"' . checked( $o['animations'], 1, false ) . '> Enable animations</label></td></tr></table><p><button class="button button-primary">Save</button></p></form></div>';
+}
+
+/* ---------- Registration forms page ---------- */
+function bmw_page_forms() {
+	if ( ! current_user_can( 'bmw_view_participants' ) ) wp_die( 'Not allowed.', 403 );
+	echo '<div class="wrap"><h1>Registration forms</h1><p>The public Registration page offers these files for download. Upload or replace them in Event Settings.</p><ul>';
+	foreach ( [ 'form_docx_id' => 'DOCX form', 'form_pdf_id' => 'PDF form' ] as $k => $l ) { $u = (int) bmw_get( $k ) ? wp_get_attachment_url( (int) bmw_get( $k ) ) : '';
+		echo '<li>' . esc_html( $l ) . ': ' . ( $u ? '<a href="' . esc_url( $u ) . '">' . esc_html( basename( $u ) ) . '</a>' : 'not uploaded' ) . '</li>'; }
+	echo '</ul><p><a class="button" href="' . esc_url( admin_url( 'admin.php?page=bmw-settings' ) ) . '">Open Event Settings</a> <a class="button" href="' . esc_url( bmw_anchor( 'registration' ) ) . '" target="_blank">View public page</a></p></div>';
+}
+
+/* ---------- User roles page ---------- */
+function bmw_page_roles() {
+	if ( ! current_user_can( 'bmw_manage_all' ) ) wp_die( 'Not allowed.', 403 );
+	$users = get_users( [ 'role__in' => [ 'administrator', 'bmw_super_admin', 'bmw_event_manager', 'bmw_registration_operator' ] ] );
+	echo '<div class="wrap"><h1>User roles</h1><p>Create users and choose a role in <a href="' . esc_url( admin_url( 'user-new.php' ) ) . '">Users</a>. Roles: BMW Super Admin (everything), BMW Event Manager (participants, approvals, settings, route, gallery, reports, exports), BMW Registration Operator (add and edit participants, upload documents, receipts; cannot view stored documents).</p>';
+	echo '<table class="widefat striped" style="max-width:800px"><thead><tr><th>User</th><th>Email</th><th>Role</th></tr></thead><tbody>';
+	foreach ( $users as $u ) echo '<tr><td><a href="' . esc_url( get_edit_user_link( $u->ID ) ) . '">' . esc_html( $u->display_name ) . '</a></td><td>' . esc_html( $u->user_email ) . '</td><td>' . esc_html( implode( ', ', array_map( fn( $r ) => translate_user_role( wp_roles()->roles[ $r ]['name'] ?? $r ), $u->roles ) ) ) . '</td></tr>';
+	echo '</tbody></table></div>';
+}
