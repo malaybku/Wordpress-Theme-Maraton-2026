@@ -192,8 +192,8 @@ function bmw_csv_cell( $v ) { $v = (string) $v; return ( $v !== '' && strpos( '=
 function bmw_notices() {
 	if ( $n = get_transient( 'bmw_notice_' . get_current_user_id() ) ) {
 		delete_transient( 'bmw_notice_' . get_current_user_id() );
-		$cls = [ 'success' => 'notice-success', 'warn' => 'notice-warning', 'error' => 'notice-error' ][ $n[0] ] ?? 'notice-info';
-		echo '<div class="notice ' . esc_attr( $cls ) . ' is-dismissible"><p>' . esc_html( $n[1] ) . '</p></div>';
+		$cls = [ 'success' => 'alert-success', 'warn' => 'alert-warning', 'error' => 'alert-danger' ][ $n[0] ] ?? 'alert-info';
+		echo '<div class="alert ' . esc_attr( $cls ) . ' alert-dismissible fade show" role="alert"><p class="mb-0">' . esc_html( $n[1] ) . '</p><button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button></div>';
 	}
 }
 
@@ -221,27 +221,27 @@ function bmw_screen_list() {
 		FROM $t p WHERE $where ORDER BY p.id DESC LIMIT %d OFFSET %d";
 	$rows = $wpdb->get_results( $wpdb->prepare( $sql, array_merge( $args, [ $per, ( $paged - 1 ) * $per ] ) ) );
 	$g = fn( $k ) => esc_attr( wp_unslash( $_GET[ $k ] ?? '' ) );
-	echo '<h1 class="wp-heading-inline">Participants</h1>';
-	if ( current_user_can( 'bmw_add_participants' ) ) echo ' <a class="page-title-action" href="' . esc_url( bmw_url( [ 'action' => 'add' ] ) ) . '">Add participant</a>';
-	echo '<hr class="wp-header-end"><form method="get" style="margin:12px 0"><input type="hidden" name="page" value="' . BMW_PAGE . '">';
-	echo '<input type="search" name="s" placeholder="Name, Registration ID, BIB or mobile" value="' . $g( 's' ) . '" style="min-width:260px"> ';
-	$sel = function ( $name, $label, $opts ) { echo '<select name="' . $name . '"><option value="">' . esc_html( $label ) . '</option>';
+	$actions = current_user_can( 'bmw_add_participants' ) ? '<a class="btn btn-light" href="' . esc_url( bmw_url( [ 'action' => 'add' ] ) ) . '">+ Add participant</a>' : '';
+	bmw_admin_header( 'Participants', 'Search, filter and manage event registrations.', $actions );
+	echo '<form method="get" class="bmw-admin-filter mb-3"><input type="hidden" name="page" value="' . BMW_PAGE . '">';
+	echo '<input type="search" class="form-control" name="s" placeholder="Name, Registration ID, BIB or mobile" value="' . $g( 's' ) . '"> ';
+	$sel = function ( $name, $label, $opts ) { echo '<select class="form-select" name="' . $name . '"><option value="">' . esc_html( $label ) . '</option>';
 		foreach ( $opts as $v => $l ) echo '<option value="' . esc_attr( $v ) . '"' . selected( $_GET[ $name ] ?? '', $v, false ) . '>' . esc_html( $l ) . '</option>'; echo '</select> '; };
 	$cats = wp_list_pluck( bmw_categories(), 'name' );
 	$sel( 'race_category', 'All categories', array_combine( $cats, $cats ) ?: [] );
 	$sel( 'gender', 'Any gender', [ 'Male' => 'Male', 'Female' => 'Female', 'Other' => 'Other' ] );
 	$sel( 'registration_status', 'Any status', bmw_statuses() ); $sel( 'payment_status', 'Any payment', bmw_pay_statuses() );
-	echo 'Age <input type="number" name="age_min" value="' . $g( 'age_min' ) . '" class="small-text" placeholder="min"> to <input type="number" name="age_max" value="' . $g( 'age_max' ) . '" class="small-text" placeholder="max"> ';
-	echo '<button class="button">Filter</button> ';
+	echo 'Age <input type="number" name="age_min" value="' . $g( 'age_min' ) . '" class="form-control" placeholder="min"> to <input type="number" name="age_max" value="' . $g( 'age_max' ) . '" class="form-control" placeholder="max"> ';
+	echo '<button class="btn btn-outline-secondary">Filter</button> ';
 	if ( current_user_can( 'bmw_export_data' ) ) foreach ( [ 'csv' => 'Export CSV', 'xlsx' => 'Export Excel', 'print' => 'Print / PDF' ] as $fm => $fl )
-		echo '<a class="button" target="' . ( 'print' === $fm ? '_blank' : '_self' ) . '" href="' . esc_url( wp_nonce_url( add_query_arg( array_merge( $_GET, [ 'action' => 'bmw_export', 'format' => $fm ] ), admin_url( 'admin-post.php' ) ), 'bmw_export' ) ) . '">' . esc_html( $fl ) . '</a> ';
+		echo '<a class="btn btn-outline-secondary" target="' . ( 'print' === $fm ? '_blank' : '_self' ) . '" href="' . esc_url( wp_nonce_url( add_query_arg( array_merge( $_GET, [ 'action' => 'bmw_export', 'format' => $fm ] ), admin_url( 'admin-post.php' ) ), 'bmw_export' ) ) . '">' . esc_html( $fl ) . '</a> ';
 	echo '</form><p>' . (int) $total . ' participant(s)</p>';
-	echo '<table class="widefat striped"><thead><tr><th>Registration ID</th><th>BIB</th><th>Name</th><th>Mobile</th><th>Age</th><th>Gender</th><th>Category</th><th>Status</th><th>Payment</th><th>Form</th><th>Receipt</th><th>Actions</th></tr></thead><tbody>';
+	echo '<table class="widefat striped table table-hover align-middle"><thead><tr><th>Registration ID</th><th>BIB</th><th>Name</th><th>Mobile</th><th>Age</th><th>Gender</th><th>Category</th><th>Status</th><th>Payment</th><th>Form</th><th>Receipt</th><th>Actions</th></tr></thead><tbody>';
 	if ( ! $rows ) echo '<tr><td colspan="12">No participants found. Add the first one from a signed paper form.</td></tr>';
 	foreach ( $rows as $r ) {
 		$v = bmw_url( [ 'action' => 'view', 'id' => $r->id ] );
 		echo '<tr><td><a href="' . esc_url( $v ) . '">' . esc_html( $r->registration_id ) . '</a></td><td>' . esc_html( $r->bib_number ) . '</td><td>' . esc_html( $r->full_name ) . '</td><td>' . esc_html( $r->mobile_number ) . '</td><td>' . esc_html( $r->age ) . '</td><td>' . esc_html( $r->gender ) . '</td><td>' . esc_html( $r->race_category ) . '</td>';
-		echo '<td>' . esc_html( bmw_statuses()[ $r->registration_status ] ?? $r->registration_status ) . '</td><td>' . esc_html( bmw_pay_statuses()[ $r->payment_status ] ?? $r->payment_status ) . '</td><td>' . ( $r->has_form ? 'Yes' : 'No' ) . '</td><td>' . ( $r->receipt_no ? esc_html( $r->receipt_no ) : '—' ) . '</td><td>';
+		echo '<td>' . bmw_admin_badge( bmw_statuses()[ $r->registration_status ] ?? $r->registration_status, $r->registration_status ) . '</td><td>' . bmw_admin_badge( bmw_pay_statuses()[ $r->payment_status ] ?? $r->payment_status, $r->payment_status ) . '</td><td>' . ( $r->has_form ? 'Yes' : 'No' ) . '</td><td>' . ( $r->receipt_no ? esc_html( $r->receipt_no ) : '—' ) . '</td><td>';
 		echo '<a href="' . esc_url( $v ) . '">View</a>';
 		if ( current_user_can( 'bmw_generate_receipts' ) ) echo ' | <a target="_blank" href="' . esc_url( bmw_receipt_url( $r->id ) ) . '">Receipt</a>';
 		if ( current_user_can( 'bmw_edit_participants' ) ) echo ' | <a href="' . esc_url( bmw_url( [ 'action' => 'edit', 'id' => $r->id ] ) ) . '">Edit</a>';
@@ -256,17 +256,19 @@ function bmw_screen_form( $id ) {
 	$cur = $id ? bmw_participant( $id ) : [];
 	if ( $id && ! $cur ) { echo '<p>Participant not found.</p>'; return; }
 	$tr = get_transient( 'bmw_form_' . get_current_user_id() );
-	if ( $tr ) { delete_transient( 'bmw_form_' . get_current_user_id() ); $cur = array_merge( $cur, array_filter( $tr['data'], fn( $v ) => null !== $v ) ); foreach ( $tr['errors'] as $e ) echo '<div class="notice notice-error"><p>' . esc_html( $e ) . '</p></div>'; }
-	echo '<h1>' . ( $id ? 'Edit participant' : 'Add participant' ) . '</h1>';
+	if ( $tr ) { delete_transient( 'bmw_form_' . get_current_user_id() ); $cur = array_merge( $cur, array_filter( $tr['data'], fn( $v ) => null !== $v ) ); foreach ( $tr['errors'] as $e ) echo '<div class="alert alert-danger"><p class="mb-0">' . esc_html( $e ) . '</p></div>'; }
+	$back = '<a class="btn btn-outline-light" href="' . esc_url( bmw_url() ) . '">Back to participants</a>';
+	bmw_admin_header( $id ? 'Edit participant' : 'Add participant', $id ? 'Update registration, guardian and payment details.' : 'Create a registration from a signed paper form.', $back );
 	echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="bmw_save_participant"><input type="hidden" name="id" value="' . (int) $id . '">';
 	wp_nonce_field( 'bmw_save_' . $id );
+	echo '<div class="card bmw-admin-card"><div class="card-body">';
 	$row = function ( $k, $f ) use ( $cur ) {
 		$v = $cur[ $k ] ?? ''; $n = esc_attr( $k ); $req = $f[3] ? ' required' : '';
 		echo '<tr><th><label for="' . $n . '">' . esc_html( $f[0] ) . ( $f[3] ? ' *' : '' ) . '</label></th><td>';
-		if ( 'select' === $f[1] ) { echo '<select name="' . $n . '" id="' . $n . '"' . $req . '><option value="">Select</option>'; foreach ( $f[4] as $o ) echo '<option' . selected( $v, $o, false ) . '>' . esc_html( $o ) . '</option>'; echo '</select>'; }
-		elseif ( 'textarea' === $f[1] ) echo '<textarea name="' . $n . '" id="' . $n . '" rows="3" class="large-text">' . esc_textarea( $v ) . '</textarea>';
-		elseif ( 'checkbox' === $f[1] ) echo '<label><input type="checkbox" name="' . $n . '" id="' . $n . '" value="1"' . checked( $v, 1, false ) . '> Yes</label>';
-		else echo '<input class="regular-text" type="' . esc_attr( $f[1] ) . '" name="' . $n . '" id="' . $n . '" value="' . esc_attr( $v ) . '"' . $req . '>';
+		if ( 'select' === $f[1] ) { echo '<select class="form-select" name="' . $n . '" id="' . $n . '"' . $req . '><option value="">Select</option>'; foreach ( $f[4] as $o ) echo '<option' . selected( $v, $o, false ) . '>' . esc_html( $o ) . '</option>'; echo '</select>'; }
+		elseif ( 'textarea' === $f[1] ) echo '<textarea name="' . $n . '" id="' . $n . '" rows="3" class="form-control">' . esc_textarea( $v ) . '</textarea>';
+		elseif ( 'checkbox' === $f[1] ) echo '<label><input type="checkbox" class="form-check-input" name="' . $n . '" id="' . $n . '" value="1"' . checked( $v, 1, false ) . '> Yes</label>';
+		else echo '<input class="form-control" type="' . esc_attr( $f[1] ) . '" name="' . $n . '" id="' . $n . '" value="' . esc_attr( $v ) . '"' . $req . '>';
 		if ( 'date_of_birth' === $k ) echo ' <strong id="bmw-age"></strong>';
 		echo '</td></tr>';
 	};
@@ -275,20 +277,20 @@ function bmw_screen_form( $id ) {
 	echo '</table><h2>Guardian <small>(required under 18)</small></h2><table class="form-table" id="bmw-guardian">';
 	foreach ( bmw_fields() as $k => $f ) if ( 'g' === $f[2] ) $row( $k, $f );
 	echo '</table><h2>Registration</h2><table class="form-table">';
-	echo '<tr><th><label for="bib_number">BIB number</label></th><td><input class="regular-text" name="bib_number" id="bib_number" value="' . esc_attr( $cur['bib_number'] ?? '' ) . '"><p class="description">Leave blank to assign the next BIB automatically.</p></td></tr>';
-	echo '<tr><th><label for="registration_fee">Registration fee</label></th><td><input type="number" step="0.01" name="registration_fee" id="registration_fee" value="' . esc_attr( $cur['registration_fee'] ?? '' ) . '"><p class="description">Blank uses the category or default fee.</p></td></tr>';
+	echo '<tr><th><label for="bib_number">BIB number</label></th><td><input class="form-control" name="bib_number" id="bib_number" value="' . esc_attr( $cur['bib_number'] ?? '' ) . '"><p class="description">Leave blank to assign the next BIB automatically.</p></td></tr>';
+	echo '<tr><th><label for="registration_fee">Registration fee</label></th><td><input type="number" step="0.01" class="form-control" name="registration_fee" id="registration_fee" value="' . esc_attr( $cur['registration_fee'] ?? '' ) . '"><p class="description">Blank uses the category or default fee.</p></td></tr>';
 	if ( current_user_can( 'bmw_approve_participants' ) ) {
 		foreach ( [ 'registration_status' => [ 'Registration status', bmw_statuses() ], 'payment_status' => [ 'Payment status', bmw_pay_statuses() ] ] as $k => [ $l, $o ] ) {
-			echo '<tr><th>' . esc_html( $l ) . '</th><td><select name="' . $k . '">'; foreach ( $o as $v => $lab ) echo '<option value="' . esc_attr( $v ) . '"' . selected( $cur[ $k ] ?? '', $v, false ) . '>' . esc_html( $lab ) . '</option>'; echo '</select></td></tr>';
+			echo '<tr><th>' . esc_html( $l ) . '</th><td><select class="form-select" name="' . $k . '">'; foreach ( $o as $v => $lab ) echo '<option value="' . esc_attr( $v ) . '"' . selected( $cur[ $k ] ?? '', $v, false ) . '>' . esc_html( $lab ) . '</option>'; echo '</select></td></tr>';
 		}
 	}
-	echo '<tr><th><label for="admin_remarks">Admin remarks</label></th><td><textarea class="large-text" rows="3" name="admin_remarks" id="admin_remarks">' . esc_textarea( $cur['admin_remarks'] ?? '' ) . '</textarea></td></tr></table>';
+	echo '<tr><th><label for="admin_remarks">Admin remarks</label></th><td><textarea class="form-control" rows="3" name="admin_remarks" id="admin_remarks">' . esc_textarea( $cur['admin_remarks'] ?? '' ) . '</textarea></td></tr></table>';
 	if ( current_user_can( 'bmw_upload_documents' ) ) {
 		echo '<h2>Documents</h2><p>PDF, JPG, JPEG or PNG, up to ' . esc_html( size_format( bmw_max_upload() ) ) . ' each. Earlier uploads are kept.</p><table class="form-table">';
 		foreach ( bmw_doc_types() as $k => $l ) echo '<tr><th>' . esc_html( $l ) . '</th><td><input type="file" class="bmw-file" name="doc_' . $k . ( 'additional' === $k ? '[]" multiple' : '"' ) . ' accept=".pdf,.jpg,.jpeg,.png"><div class="bmw-prev"></div></td></tr>';
 		echo '</table>';
 	}
-	echo '<p><button class="button button-primary">Save participant</button> <a class="button" href="' . esc_url( bmw_url() ) . '">Cancel</a></p></form>';
+	echo '<div class="d-flex flex-wrap gap-2"><button class="btn btn-primary">Save participant</button> <a class="btn btn-outline-secondary" href="' . esc_url( bmw_url() ) . '">Cancel</a></div></div></div></form>';
 	?>
 	<script>
 	(function(){
@@ -310,12 +312,13 @@ function bmw_screen_view( $id ) {
 	global $wpdb;
 	$p = bmw_participant( $id );
 	if ( ! $p ) { echo '<p>Participant not found.</p>'; return; }
-	echo '<h1>' . esc_html( $p['full_name'] ) . ' <small>' . esc_html( $p['registration_id'] ) . '</small></h1><p>';
-	echo '<a class="button" href="' . esc_url( bmw_url() ) . '">All participants</a> ';
-	if ( current_user_can( 'bmw_edit_participants' ) ) echo '<a class="button" href="' . esc_url( bmw_url( [ 'action' => 'edit', 'id' => $id ] ) ) . '">Edit</a> ';
-	if ( current_user_can( 'bmw_generate_receipts' ) ) echo '<a class="button" target="_blank" href="' . esc_url( bmw_receipt_url( $id ) ) . '">Receipt (print / PDF)</a> ';
-	if ( current_user_can( 'bmw_approve_participants' ) ) echo '<a class="button button-primary" href="' . esc_url( bmw_action_url( 'approve', $id ) ) . '">Approve</a> <a class="button" href="' . esc_url( bmw_action_url( 'reject', $id ) ) . '">Reject</a> ';
-	echo '</p><table class="widefat striped" style="max-width:820px"><tbody>';
+	$actions = '<a class="btn btn-outline-light" href="' . esc_url( bmw_url() ) . '">All participants</a>';
+	if ( current_user_can( 'bmw_edit_participants' ) ) $actions .= ' <a class="btn btn-light" href="' . esc_url( bmw_url( [ 'action' => 'edit', 'id' => $id ] ) ) . '">Edit</a>';
+	if ( current_user_can( 'bmw_generate_receipts' ) ) $actions .= ' <a class="btn btn-outline-light" target="_blank" href="' . esc_url( bmw_receipt_url( $id ) ) . '">Receipt (print / PDF)</a>';
+	if ( current_user_can( 'bmw_approve_participants' ) ) $actions .= ' <a class="btn btn-light" href="' . esc_url( bmw_action_url( 'approve', $id ) ) . '">Approve</a> <a class="btn btn-outline-light" href="' . esc_url( bmw_action_url( 'reject', $id ) ) . '">Reject</a>';
+	bmw_admin_header( $p['full_name'], $p['registration_id'], $actions );
+	echo '<div class="d-flex flex-wrap gap-2 mb-3">' . bmw_admin_badge( bmw_statuses()[ $p['registration_status'] ] ?? $p['registration_status'], $p['registration_status'] ) . bmw_admin_badge( bmw_pay_statuses()[ $p['payment_status'] ] ?? $p['payment_status'], $p['payment_status'] ) . '</div>';
+	echo '<table class="widefat striped table table-hover align-middle" style="max-width:820px"><tbody>';
 	$show = bmw_fields();
 	foreach ( [ 'registration_id' => 'Registration ID', 'bib_number' => 'BIB number', 'registration_status' => 'Status', 'payment_status' => 'Payment', 'registration_fee' => 'Fee' ] as $k => $l )
 		echo '<tr><th>' . esc_html( $l ) . '</th><td>' . esc_html( $p[ $k ] ) . '</td></tr>';
@@ -328,7 +331,7 @@ function bmw_screen_view( $id ) {
 	echo '<tr><th>Age</th><td>' . esc_html( $p['age'] ) . '</td></tr><tr><th>Remarks</th><td>' . nl2br( esc_html( (string) $p['admin_remarks'] ) ) . '</td></tr></tbody></table>';
 	if ( current_user_can( 'bmw_edit_participants' ) ) {
 		echo '<h2>Assign BIB</h2><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="bmw_participant_action"><input type="hidden" name="op" value="set_bib"><input type="hidden" name="id" value="' . (int) $id . '">';
-		wp_nonce_field( "bmw_pa_set_bib_{$id}" ); echo '<input name="bib_number" value="' . esc_attr( $p['bib_number'] ) . '"> <button class="button">Save BIB</button></form>';
+		wp_nonce_field( "bmw_pa_set_bib_{$id}" ); echo '<input class="form-control" name="bib_number" value="' . esc_attr( $p['bib_number'] ) . '"> <button class="btn btn-outline-secondary">Save BIB</button></form>';
 	}
 	echo '<h2>Payment</h2>';
 	foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}bmw_payments WHERE participant_id = %d ORDER BY id DESC", $id ) ) as $y )
@@ -336,14 +339,14 @@ function bmw_screen_view( $id ) {
 	if ( current_user_can( 'bmw_edit_participants' ) ) {
 		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="bmw_record_payment"><input type="hidden" name="id" value="' . (int) $id . '">';
 		wp_nonce_field( 'bmw_pay_' . $id );
-		echo '<select name="status">'; foreach ( bmw_pay_statuses() as $v => $l ) echo '<option value="' . esc_attr( $v ) . '"' . selected( $p['payment_status'], $v, false ) . '>' . esc_html( $l ) . '</option>'; echo '</select> ';
-		echo '<input type="number" step="0.01" min="0" name="amount" placeholder="Amount" value="' . esc_attr( $p['registration_fee'] ) . '" class="small-text"> <select name="method"><option value="">Method</option>';
-		foreach ( bmw_pay_methods() as $m ) echo '<option>' . esc_html( $m ) . '</option>'; echo '</select> <input name="transaction_id" placeholder="Transaction ID"> <button class="button">Record payment</button></form>';
+		echo '<select class="form-select" name="status">'; foreach ( bmw_pay_statuses() as $v => $l ) echo '<option value="' . esc_attr( $v ) . '"' . selected( $p['payment_status'], $v, false ) . '>' . esc_html( $l ) . '</option>'; echo '</select> ';
+		echo '<input type="number" step="0.01" min="0" name="amount" placeholder="Amount" value="' . esc_attr( $p['registration_fee'] ) . '" class="form-control"> <select class="form-select" name="method"><option value="">Method</option>';
+		foreach ( bmw_pay_methods() as $m ) echo '<option>' . esc_html( $m ) . '</option>'; echo '</select> <input class="form-control" name="transaction_id" placeholder="Transaction ID"> <button class="btn btn-outline-secondary">Record payment</button></form>';
 	}
 	echo '<h2>Documents</h2>';
 	$docs = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}bmw_documents WHERE participant_id = %d ORDER BY id", $id ) );
 	if ( ! $docs ) echo '<p>No documents uploaded.</p>'; else {
-		echo '<table class="widefat striped" style="max-width:820px"><thead><tr><th>Type</th><th>File</th><th>Size</th><th>Uploaded</th><th></th></tr></thead><tbody>';
+		echo '<table class="widefat striped table table-hover align-middle" style="max-width:820px"><thead><tr><th>Type</th><th>File</th><th>Size</th><th>Uploaded</th><th></th></tr></thead><tbody>';
 		foreach ( $docs as $d ) {
 			echo '<tr><td>' . esc_html( bmw_doc_types()[ $d->document_type ] ?? $d->document_type ) . '</td><td>';
 			echo current_user_can( 'bmw_view_documents' ) ? '<a target="_blank" href="' . esc_url( bmw_doc_link( $d->id ) ) . '">' . esc_html( $d->original_filename ) . '</a>' : esc_html( $d->original_filename ) . ' (restricted)';
@@ -360,11 +363,17 @@ function bmw_page_bibs() {
 	if ( ! current_user_can( 'bmw_view_participants' ) ) wp_die( 'Not allowed.', 403 );
 	global $wpdb; $s = sanitize_text_field( wp_unslash( $_GET['s'] ?? '' ) ); $t = $wpdb->prefix . 'bmw_participants';
 	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT bib_number, registration_id, full_name, race_category FROM $t WHERE bib_number IS NOT NULL AND bib_number LIKE %s ORDER BY bib_number", '%' . $wpdb->esc_like( $s ) . '%' ) );
-	echo '<div class="wrap"><h1>BIB management</h1><form method="get"><input type="hidden" name="page" value="bmw-bib-management"><input type="search" name="s" placeholder="Search BIB" value="' . esc_attr( $s ) . '"> <button class="button">Search</button> ';
-	echo '<button type="button" class="button" onclick="window.print()">Print list</button> ';
-	if ( current_user_can( 'bmw_export_data' ) ) echo '<a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=bmw_export&type=bibs&format=csv' ), 'bmw_export' ) ) . '">Export CSV</a> <a class="button" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=bmw_export&type=bibs&format=xlsx' ), 'bmw_export' ) ) . '">Export Excel</a>';
-	echo '</form><p>Assign or change a BIB from the participant page.</p><table class="widefat striped"><thead><tr><th>BIB</th><th>Registration ID</th><th>Name</th><th>Category</th></tr></thead><tbody>';
+	echo '<div class="wrap">';
+	bmw_admin_header( 'BIB management', 'Review assigned numbers and export the event BIB list.' );
+	echo '<form method="get" class="bmw-admin-filter mb-3"><input type="hidden" name="page" value="bmw-bib-management"><input type="search" class="form-control" name="s" placeholder="Search BIB" value="' . esc_attr( $s ) . '"> <button class="btn btn-primary">Search</button> ';
+	echo '<button type="button" class="btn btn-outline-secondary" onclick="window.print()">Print list</button> ';
+	if ( current_user_can( 'bmw_export_data' ) ) echo '<a class="btn btn-outline-secondary" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=bmw_export&type=bibs&format=csv' ), 'bmw_export' ) ) . '">Export CSV</a> <a class="btn btn-outline-secondary" href="' . esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=bmw_export&type=bibs&format=xlsx' ), 'bmw_export' ) ) . '">Export Excel</a>';
+	echo '</form><p class="text-muted">Assign or change a BIB from the participant page.</p>';
+	bmw_admin_card_start( 'Assigned BIBs' );
+	echo '<table class="widefat striped table table-hover align-middle"><thead><tr><th>BIB</th><th>Registration ID</th><th>Name</th><th>Category</th></tr></thead><tbody>';
 	foreach ( $rows as $r ) echo '<tr><td>' . esc_html( $r->bib_number ) . '</td><td>' . esc_html( $r->registration_id ) . '</td><td>' . esc_html( $r->full_name ) . '</td><td>' . esc_html( $r->race_category ) . '</td></tr>';
 	if ( ! $rows ) echo '<tr><td colspan="4">No BIB numbers assigned yet.</td></tr>';
-	echo '</tbody></table></div>';
+	echo '</tbody></table>';
+	bmw_admin_card_end();
+	echo '</div>';
 }

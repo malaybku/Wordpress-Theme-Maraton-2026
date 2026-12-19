@@ -17,9 +17,12 @@ function bmw_page_reports() {
 	$total = (int) $wpdb->get_var( "SELECT COUNT(*) FROM $t" );
 	$sets = [ 'cat' => [ 'Race category', $grp( 'race_category' ), 'bar' ], 'gen' => [ 'Gender', $grp( 'gender' ), 'doughnut' ], 'age' => [ 'Age groups', $age, 'bar' ],
 		'sta' => [ 'Registration status', $grp( 'registration_status' ), 'doughnut' ], 'pay' => [ 'Payment status', $grp( 'payment_status' ), 'doughnut' ], 'day' => [ 'Registrations, last 30 days', $days, 'line' ] ];
-	echo '<div class="wrap"><h1>Reports</h1><p><strong>' . $total . '</strong> participants. Fees collected (paid): <strong>₹' . esc_html( number_format_i18n( $rev, 2 ) ) . '</strong></p>';
-	echo '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;max-width:1100px">';
-	foreach ( $sets as $k => $s ) echo '<div style="background:#fff;border:1px solid #dcdcde;padding:14px"><h3 style="margin-top:0">' . esc_html( $s[0] ) . '</h3><canvas id="c-' . $k . '" height="200"></canvas></div>';
+	echo '<div class="wrap">';
+	bmw_admin_header( 'Reports', 'Registration, participation and payment insights for the event.' );
+	echo '<div class="row g-4 mb-4"><div class="col-sm-6"><div class="bmw-admin-stat"><span class="bmw-admin-stat-label">Total participants</span><strong class="bmw-admin-stat-value">' . esc_html( $total ) . '</strong><p class="bmw-admin-stat-foot">All recorded registrations</p></div></div>';
+	echo '<div class="col-sm-6"><div class="bmw-admin-stat"><span class="bmw-admin-stat-label">Fees collected</span><strong class="bmw-admin-stat-value">₹' . esc_html( number_format_i18n( $rev, 2 ) ) . '</strong><p class="bmw-admin-stat-foot">Payments marked as paid</p></div></div></div>';
+	echo '<div class="bmw-admin-report-grid">';
+	foreach ( $sets as $k => $s ) echo '<div class="bmw-admin-report-card"><h3>' . esc_html( $s[0] ) . '</h3><canvas id="c-' . $k . '" height="200"></canvas></div>';
 	echo '</div><script>window.addEventListener("load",function(){if(!window.Chart)return;var P=["#182EAB","#E31E24","#62C52B","#101828","#f5a623","#7b61ff","#14b8a6"],S=' . wp_json_encode( $sets ) . ';';
 	echo 'Object.keys(S).forEach(function(k){var s=S[k],l=Object.keys(s[1]),v=l.map(function(x){return s[1][x];}),t=s[2];new Chart(document.getElementById("c-"+k),{type:t,data:{labels:l,datasets:[{label:s[0],data:v,backgroundColor:t==="line"?"#182EAB":P,borderColor:"#182EAB",tension:.3}]},options:{plugins:{legend:{display:t==="doughnut"}},scales:t==="doughnut"?{}:{y:{beginAtZero:true,ticks:{precision:0}}}}});});});</script></div>';
 }
@@ -106,8 +109,14 @@ add_action( 'admin_post_bmw_backup', function () {
 function bmw_page_backup() {
 	if ( ! current_user_can( 'bmw_manage_all' ) ) wp_die( 'Not allowed.', 403 );
 	$u = fn( $w ) => esc_url( wp_nonce_url( admin_url( 'admin-post.php?action=bmw_backup&what=' . $w ), 'bmw_backup' ) );
-	echo '<div class="wrap"><h1>Backup and export</h1><p>The participant data lives in its own database tables and private folder, so it stays when the theme is switched. Keep regular backups anyway.</p>';
-	echo '<p><a class="button button-primary" href="' . $u( 'json' ) . '">Download data backup (JSON)</a> Includes government ID numbers and medical notes. Store it securely.</p>';
-	echo '<p><a class="button" href="' . $u( 'docs' ) . '">Download all uploaded documents (ZIP)</a> Can be large.</p>';
-	echo '<p class="description">Restoring is done by your host or developer from these files. Participant and BIB list exports are on the Participants and BIB pages.</p></div>';
+	echo '<div class="wrap">';
+	bmw_admin_header( 'Backup and export', 'Keep secure copies of event data and uploaded documents.' );
+	echo '<p class="text-muted">The participant data lives in its own database tables and private folder, so it stays when the theme is switched. Keep regular backups anyway.</p>';
+	bmw_admin_card_start( 'Data backup', 'Includes government ID numbers and medical notes. Store it securely.' );
+	echo '<a class="btn btn-primary" href="' . $u( 'json' ) . '">Download data backup (JSON)</a>';
+	bmw_admin_card_end();
+	bmw_admin_card_start( 'Document archive', 'Download all uploaded documents as a ZIP file. Can be large.' );
+	echo '<a class="btn btn-outline-secondary" href="' . $u( 'docs' ) . '">Download documents (ZIP)</a>';
+	bmw_admin_card_end();
+	echo '<p class="form-text">Restoring is done by your host or developer from these files. Participant and BIB list exports are on the Participants and BIB pages.</p></div>';
 }
