@@ -32,7 +32,7 @@ add_action( 'after_switch_theme', function () {
 	$menu_name = 'BMW Primary Menu';
 	if ( ! wp_get_nav_menu_object( $menu_name ) ) {
 		$mid = wp_create_nav_menu( $menu_name );
-		foreach ( [ 'home','about-marathon','marathon-route','registration','gallery','admin-login' ] as $s ) {
+		foreach ( [ 'home','about-marathon','marathon-route','registration','gallery' ] as $s ) {
 			if ( empty( $ids[ $s ] ) ) continue;
 			wp_update_nav_menu_item( $mid, 0, [ 'menu-item-object-id' => $ids[ $s ], 'menu-item-object' => 'page',
 				'menu-item-type' => 'post_type', 'menu-item-status' => 'publish' ] );
@@ -63,7 +63,7 @@ function bmw_onepage_nav() {
 	$items = [ 'home' => 'Home', 'about' => 'About Marathon', 'route' => 'Marathon Route', 'registration' => 'Registration', 'gallery' => 'Gallery' ];
 	echo '<ul class="menu">';
 	foreach ( $items as $id => $l ) echo '<li><a data-s="' . esc_attr( $id ) . '" href="' . esc_url( is_front_page() ? '#' . $id : bmw_anchor( $id ) ) . '">' . esc_html( $l ) . '</a></li>';
-	echo '<li><a href="' . esc_url( bmw_page_url( 'admin-login' ) ) . '">Admin Login</a></li></ul>';
+	echo '</ul>';
 }
 
 /** The separate pages still exist but send visitors to the matching section (verification keeps its code). */

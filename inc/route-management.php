@@ -109,7 +109,7 @@ function bmw_page_route() {
 	echo '<p><strong>Road route:</strong> ' . ( $fresh ? esc_html( round( $geo['distance_m'] / 1000, 2 ) . ' km, fetched ' . $geo['fetched_at'] ) : 'not fetched, or out of date after a coordinate change.' ) . '</p>';
 	echo '<div class="bmw-admin-map mb-4"><div id="bmw-admin-map"></div></div>';
 	echo '<div class="card bmw-admin-card"><div class="card-body"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="bmw_save_route">'; wp_nonce_field( 'bmw_save_route' );
-	echo '<table class="widefat striped table table-hover align-middle" id="bmw-stops" style="max-width:1200px"><thead><tr><th>Order</th><th>Name</th><th>Description</th><th>Latitude</th><th>Longitude</th><th>Marker</th><th>Verified</th><th></th></tr></thead><tbody>';
+	echo '<table class="widefat striped table table-hover align-middle" id="bmw-stops"><thead><tr><th>Order</th><th>Name</th><th>Description</th><th>Latitude</th><th>Longitude</th><th>Marker</th><th>Verified</th><th></th></tr></thead><tbody>';
 	foreach ( $stops as $i => $s ) bmw_stop_row( $i, $s );
 	echo '</tbody></table><p><button type="button" class="btn btn-outline-secondary" id="bmw-add-stop">Add location</button> <button class="btn btn-primary">Save route</button> ';
 	echo '<button type="button" class="btn btn-outline-secondary" id="bmw-fetch-road">Fetch road route and distance</button> <span id="bmw-road-msg" class="ms-2 text-muted"></span></p></form></div></div>';

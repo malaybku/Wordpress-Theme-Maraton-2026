@@ -74,9 +74,11 @@ body.bmw-admin #wpbody-content {
 }
 
 body.bmw-admin #wpbody-content .wrap {
+	width: 100%;
 	max-width: 1600px;
 	margin: 0;
 	padding: 30px 34px 48px;
+	box-sizing: border-box;
 }
 
 body.bmw-admin .bmw-admin-header {
@@ -128,6 +130,7 @@ body.bmw-admin .bmw-admin-eyebrow span {
 
 body.bmw-admin #wpbody-content .bmw-admin-title {
 	margin: 0;
+	padding: 0;
 	color: #fff;
 	font-size: clamp(25px, 3vw, 34px);
 	font-weight: 750;
@@ -164,10 +167,20 @@ body.bmw-admin .bmw-admin-header-actions .btn-outline-light {
 	color: #fff;
 }
 
-body.bmw-admin .card {
+body.bmw-admin .row > * {
+	min-width: 0;
+}
+
+body.bmw-admin #wpbody-content .card {
+	width: 100%;
+	max-width: none;
+	min-width: 0;
+	margin-top: 0;
+	padding: 0;
 	border: 1px solid var(--bmw-line);
 	border-radius: 14px;
 	box-shadow: 0 5px 18px rgba(15, 23, 42, .045);
+	box-sizing: border-box;
 }
 
 body.bmw-admin .card-header {
@@ -177,6 +190,7 @@ body.bmw-admin .card-header {
 }
 
 body.bmw-admin .card-body {
+	min-width: 0;
 	padding: 24px;
 }
 
@@ -209,6 +223,7 @@ body.bmw-admin .form-text {
 
 body.bmw-admin .bmw-admin-stat {
 	height: 100%;
+	min-width: 0;
 	padding: 22px;
 	border: 1px solid var(--bmw-line);
 	border-radius: 14px;
@@ -484,6 +499,8 @@ body.bmw-admin .widefat.striped tbody tr:nth-child(odd) {
 }
 
 body.bmw-admin .table-responsive {
+	width: 100%;
+	max-width: 100%;
 	border: 1px solid var(--bmw-line);
 	border-radius: 10px;
 }

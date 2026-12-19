@@ -318,7 +318,7 @@ function bmw_screen_view( $id ) {
 	if ( current_user_can( 'bmw_approve_participants' ) ) $actions .= ' <a class="btn btn-light" href="' . esc_url( bmw_action_url( 'approve', $id ) ) . '">Approve</a> <a class="btn btn-outline-light" href="' . esc_url( bmw_action_url( 'reject', $id ) ) . '">Reject</a>';
 	bmw_admin_header( $p['full_name'], $p['registration_id'], $actions );
 	echo '<div class="d-flex flex-wrap gap-2 mb-3">' . bmw_admin_badge( bmw_statuses()[ $p['registration_status'] ] ?? $p['registration_status'], $p['registration_status'] ) . bmw_admin_badge( bmw_pay_statuses()[ $p['payment_status'] ] ?? $p['payment_status'], $p['payment_status'] ) . '</div>';
-	echo '<table class="widefat striped table table-hover align-middle" style="max-width:820px"><tbody>';
+	echo '<table class="widefat striped table table-hover align-middle"><tbody>';
 	$show = bmw_fields();
 	foreach ( [ 'registration_id' => 'Registration ID', 'bib_number' => 'BIB number', 'registration_status' => 'Status', 'payment_status' => 'Payment', 'registration_fee' => 'Fee' ] as $k => $l )
 		echo '<tr><th>' . esc_html( $l ) . '</th><td>' . esc_html( $p[ $k ] ) . '</td></tr>';
@@ -346,7 +346,7 @@ function bmw_screen_view( $id ) {
 	echo '<h2>Documents</h2>';
 	$docs = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}bmw_documents WHERE participant_id = %d ORDER BY id", $id ) );
 	if ( ! $docs ) echo '<p>No documents uploaded.</p>'; else {
-		echo '<table class="widefat striped table table-hover align-middle" style="max-width:820px"><thead><tr><th>Type</th><th>File</th><th>Size</th><th>Uploaded</th><th></th></tr></thead><tbody>';
+		echo '<table class="widefat striped table table-hover align-middle"><thead><tr><th>Type</th><th>File</th><th>Size</th><th>Uploaded</th><th></th></tr></thead><tbody>';
 		foreach ( $docs as $d ) {
 			echo '<tr><td>' . esc_html( bmw_doc_types()[ $d->document_type ] ?? $d->document_type ) . '</td><td>';
 			echo current_user_can( 'bmw_view_documents' ) ? '<a target="_blank" href="' . esc_url( bmw_doc_link( $d->id ) ) . '">' . esc_html( $d->original_filename ) . '</a>' : esc_html( $d->original_filename ) . ' (restricted)';
