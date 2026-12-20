@@ -44,12 +44,13 @@ function bmw_page_email() {
 }
 
 /* ---------- Theme settings (colors, animation) ---------- */
-function bmw_theme_opts() { return wp_parse_args( get_option( 'bmw_theme', [] ), [ 'red' => '#E31E24', 'green' => '#62C52B', 'blue' => '#182EAB', 'navy' => '#101828', 'animations' => 1 ] ); }
+function bmw_theme_opts() { return wp_parse_args( get_option( 'bmw_theme', [] ), [ 'red' => '#E31E24', 'green' => '#62C52B', 'blue' => '#182EAB', 'navy' => '#101828', 'logo_width' => 44, 'animations' => 1 ] ); }
 
 // Colors chosen in Theme Settings are attached after main.css so they override its defaults.
 add_action( 'wp_enqueue_scripts', function () {
 	$o = bmw_theme_opts();
-	wp_add_inline_style( 'bmw-main', ':root{--red:' . esc_html( $o['red'] ) . ';--green:' . esc_html( $o['green'] ) . ';--blue:' . esc_html( $o['blue'] ) . ';--navy:' . esc_html( $o['navy'] ) . ';--ink:' . esc_html( $o['navy'] ) . '}' );
+	$logo_width = min( 200, max( 16, (int) $o['logo_width'] ) );
+	wp_add_inline_style( 'bmw-main', ':root{--red:' . esc_html( $o['red'] ) . ';--green:' . esc_html( $o['green'] ) . ';--blue:' . esc_html( $o['blue'] ) . ';--navy:' . esc_html( $o['navy'] ) . ';--ink:' . esc_html( $o['navy'] ) . ';--bmw-logo-width:' . $logo_width . 'px}' );
 }, 20 );
 add_action( 'wp_head', function () {
 	if ( $fav = (int) bmw_get( 'favicon_id' ) ) if ( $u = wp_get_attachment_image_url( $fav, 'full' ) ) echo '<link rel="icon" href="' . esc_url( $u ) . '">' . "\n";
@@ -62,6 +63,7 @@ add_action( 'admin_post_bmw_save_theme', function () {
 	$d = bmw_theme_opts(); $o = [];
 	foreach ( [ 'red','green','blue','navy' ] as $k ) $o[ $k ] = sanitize_hex_color( wp_unslash( $_POST[ $k ] ?? '' ) ) ?: $d[ $k ];
 	$o['animations'] = empty( $_POST['animations'] ) ? 0 : 1;
+	$o['logo_width'] = min( 200, max( 16, absint( wp_unslash( $_POST['logo_width'] ?? $d['logo_width'] ) ) ) );
 	update_option( 'bmw_theme', $o );
 	set_transient( 'bmw_notice_' . get_current_user_id(), [ 'success', 'Theme settings saved.' ], 120 );
 	wp_safe_redirect( admin_url( 'admin.php?page=bmw-theme-settings' ) ); exit;
@@ -70,10 +72,11 @@ add_action( 'admin_post_bmw_save_theme', function () {
 function bmw_page_theme() {
 	if ( ! current_user_can( 'bmw_manage_settings' ) ) wp_die( 'Not allowed.', 403 );
 	$o = bmw_theme_opts(); echo '<div class="wrap">'; bmw_notices();
-	bmw_admin_header( 'Theme settings', 'Customize the public color palette and animation preference.' );
-	echo '<p class="text-muted">Logo, hero image, contact details and social links are in Event Settings.</p><div class="card bmw-admin-card"><div class="card-body"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="bmw_save_theme">'; wp_nonce_field( 'bmw_save_theme' );
+	bmw_admin_header( 'Theme settings', 'Customize the public color palette, logo width and animation preference.' );
+	echo '<p class="text-muted">Logo image upload is in Event Settings. Logo width controls the header and footer display.</p><div class="card bmw-admin-card"><div class="card-body"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="bmw_save_theme">'; wp_nonce_field( 'bmw_save_theme' );
 	echo '<table class="form-table">';
 	foreach ( [ 'red' => 'Primary (red)', 'blue' => 'Secondary (blue)', 'green' => 'Accent (green)', 'navy' => 'Dark (navy)' ] as $k => $l ) echo '<tr><th>' . esc_html( $l ) . '</th><td><input type="color" name="' . $k . '" value="' . esc_attr( $o[ $k ] ) . '"></td></tr>';
+	echo '<tr><th>Logo width</th><td><input type="number" class="form-control" name="logo_width" value="' . esc_attr( $o['logo_width'] ) . '" min="16" max="200" step="1" style="max-width:180px"><p class="description">Header and footer logo width in pixels.</p></td></tr>';
 	echo '<tr><th>Animations</th><td><label><input type="checkbox" class="form-check-input" name="animations" value="1"' . checked( $o['animations'], 1, false ) . '> Enable animations</label></td></tr></table><p><button class="btn btn-primary">Save</button></p></form></div></div></div>';
 }
 

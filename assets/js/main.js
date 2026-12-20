@@ -30,6 +30,28 @@
     ht.addEventListener('click', function () { if (hv.paused) hv.play(); else hv.pause(); sync(); });
     hv.addEventListener('play', sync); hv.addEventListener('pause', sync); sync();
   }
+  var headings = document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+  var reduceMotion = document.body.classList.contains('no-anim') || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (headings.length && !reduceMotion) {
+    if (!('IntersectionObserver' in window)) {
+      headings.forEach(function (heading) { heading.classList.add('bmw-heading-visible'); });
+    } else {
+      headings.forEach(function (heading) {
+        heading.classList.add('bmw-heading-pending');
+        var rect = heading.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) heading.classList.add('bmw-heading-initial');
+      });
+      var headingObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.remove('bmw-heading-pending');
+          entry.target.classList.add('bmw-heading-visible');
+          headingObserver.unobserve(entry.target);
+        });
+      }, { threshold: 0.15 });
+      headings.forEach(function (heading) { headingObserver.observe(heading); });
+    }
+  }
   // route timeline: arrows and mouse drag (scrollbar is hidden)
   var tw = document.querySelector('.htl-wrap');
   if (tw) {
