@@ -4,6 +4,9 @@
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 <a class="skip" href="#main">Skip to content</a>
+<div class="page-loader" id="pageLoader" aria-hidden="true">
+	<div class="page-loader-text"><span><?php echo esc_html( bmw_get( 'event_name' ) ); ?></span><span class="page-loader-dots"><i></i><i></i><i></i></span></div>
+</div>
 <header class="site-header" id="siteHeader">
 	<div class="wrap bar">
 		<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php bmw_logo_img( 'brand-logo' ); ?><span><?php echo esc_html( bmw_get( 'event_name' ) ); ?></span></a>
