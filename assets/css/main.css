@@ -46,7 +46,7 @@ section[id]{scroll-margin-top:76px}
 .hero-in{position:relative;z-index:2;width:100%}
 .hero-org{display:inline-block;margin:0 0 18px;padding:6px 16px;border-radius:999px;background:var(--green);color:var(--navy);font:600 14px var(--display);letter-spacing:.12em;text-transform:uppercase}
 .hero h1{font-size:clamp(3.4rem,12vw,9rem);line-height:.92;margin:0 0 .2em;letter-spacing:.005em;text-shadow:0 4px 30px rgba(0,0,0,.35);overflow-wrap:anywhere}
-.hero h1,.section h1{animation:bmw-text-transition .7s ease 1.45s both}
+h1,h2,h3,h4,h5,h6{animation:bmw-text-transition .7s ease 1.45s both}
 @keyframes bmw-text-transition{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
 .hero-tag{font:600 clamp(1.2rem,3vw,1.9rem)/1.3 var(--display);letter-spacing:.04em;text-transform:uppercase;max-width:30ch;margin:0}
 .cta{display:flex;gap:14px;flex-wrap:wrap;margin:30px 0 0}
@@ -201,4 +201,4 @@ main>.section:first-child{padding-top:140px}
 }
 .no-anim *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 .no-anim .page-loader{display:none}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.page-loader{display:none}.hero h1,.section h1{animation:none!important}}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}.page-loader{display:none}h1,h2,h3,h4,h5,h6{animation:none!important}}
