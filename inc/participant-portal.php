@@ -21,6 +21,18 @@ function bmw_current_participant() {
 	$t = $wpdb->prefix . 'bmw_participants';
 	$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE user_id = %d ORDER BY id DESC LIMIT 1", $uid ), ARRAY_A );
 	if ( $row ) return $row;
+	$mobile = bmw_normalize_mobile( get_user_meta( $uid, 'bmw_mobile_number', true ) );
+	if ( $mobile ) {
+		$rows = $wpdb->get_results( "SELECT * FROM $t WHERE mobile_number IS NOT NULL ORDER BY id DESC", ARRAY_A );
+		foreach ( $rows as $candidate ) {
+			if ( bmw_normalize_mobile( $candidate['mobile_number'] ) !== $mobile ) continue;
+			if ( ! empty( $candidate['user_id'] ) && (int) $candidate['user_id'] !== $uid ) return false;
+			if ( empty( $candidate['user_id'] ) ) $wpdb->update( $t, [ 'user_id' => $uid ], [ 'id' => $candidate['id'] ] );
+			$candidate['user_id'] = $uid;
+			return $candidate;
+		}
+		return null;
+	}
 	$email = wp_get_current_user()->user_email;
 	if ( ! is_email( $email ) ) return null;
 	$match = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE email = %s ORDER BY id DESC LIMIT 1", $email ), ARRAY_A );
@@ -46,7 +58,7 @@ function bmw_portal_send_confirmation( $pid, $created ) {
 	if ( $created && ! empty( $o['notify_participant'] ) ) return true;
 	$status = bmw_statuses()[ $p['registration_status'] ] ?? $p['registration_status'];
 	$subject = bmw_get( 'event_name' ) . ( $created ? ' registration confirmed' : ' registration updated' );
-	$body = "Dear {$p['full_name']},\n\nYour registration for " . bmw_get( 'event_name' ) . ' has been ' . ( $created ? 'submitted and approved' : 'updated' ) . ".\n\nRegistration ID: {$p['registration_id']}\nBIB number: {$p['bib_number']}\nStatus: {$status}\n\nYou can sign in to edit your registration at " . admin_url( 'admin.php?page=' . BMW_PAGE ) . "\n\n" . bmw_get( 'organizer' );
+	$body = "Dear {$p['full_name']},\n\nYour registration for " . bmw_get( 'event_name' ) . ' has been ' . ( $created ? 'submitted and approved' : 'updated' ) . ".\n\nRegistration ID: {$p['registration_id']}\nBIB number: {$p['bib_number']}\nStatus: {$status}\n\nYou can sign in to edit your registration at " . bmw_page_url( 'admin-login' ) . "\n\n" . bmw_get( 'organizer' );
 	return bmw_send( $p['email'], $subject, $body );
 }
 

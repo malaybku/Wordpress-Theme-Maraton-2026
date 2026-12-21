@@ -17,7 +17,7 @@ add_action( 'bmw_participant_created', function ( $id ) {
 	if ( $o['notify_admin'] && is_email( $o['admin_to'] ) )
 		bmw_send( $o['admin_to'], '[' . bmw_get( 'event_name' ) . '] New registration ' . $p['registration_id'], "Registration ID: {$p['registration_id']}\nBIB: {$p['bib_number']}\nName: {$p['full_name']}\nCategory: {$p['race_category']}\nEntered by: " . wp_get_current_user()->display_name );
 	if ( $o['notify_participant'] && is_email( $p['email'] ) )
-		bmw_send( $p['email'], bmw_get( 'event_name' ) . ' registration confirmed', "Dear {$p['full_name']},\n\nYour registration for " . bmw_get( 'event_name' ) . " has been recorded.\n\nRegistration ID: {$p['registration_id']}\nBIB number: {$p['bib_number']}\nCategory: {$p['race_category']}\n\n" . bmw_get( 'organizer' ) );
+		bmw_send( $p['email'], bmw_get( 'event_name' ) . ' registration confirmed', "Dear {$p['full_name']},\n\nYour registration for " . bmw_get( 'event_name' ) . " has been recorded.\n\nRegistration ID: {$p['registration_id']}\nBIB number: {$p['bib_number']}\nCategory: {$p['race_category']}\n\nSign in to edit: " . bmw_page_url( 'admin-login' ) . "\n\n" . bmw_get( 'organizer' ) );
 } );
 
 add_action( 'admin_post_bmw_save_email', function () {
@@ -97,10 +97,10 @@ function bmw_page_roles() {
 	$users = get_users( [ 'role__in' => [ 'administrator', 'bmw_super_admin', 'bmw_event_manager', 'bmw_registration_operator', 'bmw_participant' ] ] );
 	echo '<div class="wrap">';
 	bmw_admin_header( 'User roles', 'Manage staff and participant access.' );
-	echo '<p class="text-muted">Create users and choose a role in <a href="' . esc_url( admin_url( 'user-new.php' ) ) . '">Users</a>. Roles: BMW Super Admin (everything), BMW Event Manager (participants, approvals, settings, route, gallery, reports, exports), BMW Registration Operator (add and edit participants, upload documents, receipts; cannot view stored documents), BMW Participant (self-service registration; registrations link by account email).</p>';
+	echo '<p class="text-muted">Create users and choose a role in <a href="' . esc_url( admin_url( 'user-new.php' ) ) . '">Users</a>. Roles: BMW Super Admin (everything), BMW Event Manager (participants, approvals, settings, route, gallery, reports, exports), BMW Registration Operator (add and edit participants, upload documents, receipts; cannot view stored documents), BMW Participant (mobile-number login/registration and self-service form).</p>';
 	bmw_admin_card_start( 'BMW users' );
-	echo '<table class="widefat striped table table-hover align-middle"><thead><tr><th>User</th><th>Email</th><th>Role</th></tr></thead><tbody>';
-	foreach ( $users as $u ) echo '<tr><td><a href="' . esc_url( get_edit_user_link( $u->ID ) ) . '">' . esc_html( $u->display_name ) . '</a></td><td>' . esc_html( $u->user_email ) . '</td><td>' . esc_html( implode( ', ', array_map( fn( $r ) => translate_user_role( wp_roles()->roles[ $r ]['name'] ?? $r ), $u->roles ) ) ) . '</td></tr>';
+	echo '<table class="widefat striped table table-hover align-middle"><thead><tr><th>User</th><th>Email / mobile</th><th>Role</th></tr></thead><tbody>';
+	foreach ( $users as $u ) echo '<tr><td><a href="' . esc_url( get_edit_user_link( $u->ID ) ) . '">' . esc_html( $u->display_name ) . '</a></td><td>' . esc_html( get_user_meta( $u->ID, 'bmw_mobile_number', true ) ?: $u->user_email ) . '</td><td>' . esc_html( implode( ', ', array_map( fn( $r ) => translate_user_role( wp_roles()->roles[ $r ]['name'] ?? $r ), $u->roles ) ) ) . '</td></tr>';
 	echo '</tbody></table>';
 	bmw_admin_card_end();
 	echo '</div>';

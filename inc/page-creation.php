@@ -8,7 +8,7 @@ function bmw_pages() {
 		'registration-information' => [ 'Participant Registration Information', 'template-registration.php' ],
 		'gallery' => [ 'Event Gallery', 'template-gallery.php' ], 'contact' => [ 'Contact', 'template-contact.php' ],
 		'verify-registration' => [ 'Registration Verification', 'template-verify.php' ],
-		'privacy-policy' => [ 'Privacy Policy', '' ], 'admin-login' => [ 'Admin Login', 'template-admin-login.php' ],
+		'privacy-policy' => [ 'Privacy Policy', '' ], 'admin-login' => [ 'Participant Login / Register', 'template-admin-login.php' ],
 	];
 }
 
@@ -37,7 +37,7 @@ add_action( 'after_switch_theme', function () {
 			wp_update_nav_menu_item( $mid, 0, [ 'menu-item-object-id' => $ids[ $s ], 'menu-item-object' => 'page',
 				'menu-item-type' => 'post_type', 'menu-item-status' => 'publish' ] );
 		}
-		wp_update_nav_menu_item( $mid, 0, [ 'menu-item-title' => 'Participant Login', 'menu-item-url' => wp_login_url( admin_url( 'admin.php?page=' . BMW_PAGE ) ), 'menu-item-status' => 'publish' ] );
+		wp_update_nav_menu_item( $mid, 0, [ 'menu-item-title' => 'Participants Login / Register', 'menu-item-url' => bmw_page_url( 'admin-login' ), 'menu-item-status' => 'publish' ] );
 		$loc = get_theme_mod( 'nav_menu_locations', [] ); $loc['primary'] = $mid; set_theme_mod( 'nav_menu_locations', $loc );
 	}
 	update_option( 'bmw_pages', $ids );
@@ -54,7 +54,7 @@ add_filter( 'theme_page_templates', function ( $t ) {
 	return $t + [ 'page-templates/template-about.php' => 'About Marathon', 'page-templates/template-route.php' => 'Marathon Route',
 		'page-templates/template-registration.php' => 'Registration', 'page-templates/template-gallery.php' => 'Gallery',
 		'page-templates/template-contact.php' => 'Contact', 'page-templates/template-verify.php' => 'Verify Registration',
-		'page-templates/template-admin-login.php' => 'Admin Login', 'page-templates/template-onepage.php' => 'One Page (all sections)' ];
+		'page-templates/template-admin-login.php' => 'Participant Login / Register', 'page-templates/template-onepage.php' => 'One Page (all sections)' ];
 } );
 
 /** One-page site: section anchors. */
@@ -65,8 +65,9 @@ function bmw_onepage_nav() {
 	echo '<ul class="menu">';
 	foreach ( $items as $id => $l ) echo '<li><a data-s="' . esc_attr( $id ) . '" href="' . esc_url( is_front_page() ? '#' . $id : bmw_anchor( $id ) ) . '">' . esc_html( $l ) . '</a></li>';
 	$portal_url = admin_url( 'admin.php?page=' . BMW_PAGE );
-	$login_url = is_user_logged_in() ? $portal_url : wp_login_url( $portal_url );
-	$login_label = is_user_logged_in() ? 'Participant Portal' : 'Participant Login';
+	$is_participant = is_user_logged_in() && current_user_can( 'bmw_participant_portal' ) && ! current_user_can( 'bmw_view_participants' );
+	$login_url = $is_participant ? $portal_url : bmw_page_url( 'admin-login' );
+	$login_label = $is_participant ? 'Participant Portal' : 'Participants Login / Register';
 	echo '<li><a href="' . esc_url( $login_url ) . '">' . esc_html( $login_label ) . '</a></li></ul>';
 }
 
