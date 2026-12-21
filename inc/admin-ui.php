@@ -5,7 +5,7 @@ function bmw_is_admin_ui_screen() {
 	if ( ! is_admin() ) return false;
 	$screen = get_current_screen();
 	if ( ! $screen ) return false;
-	return 0 === strpos( $screen->id, 'bmw-marathon_page_' ) || in_array( $screen->id, [ 'toplevel_page_bmw-dashboard', 'toplevel_page_bmw-participants' ], true );
+	return 0 === strpos( $screen->id, 'bmw-marathon_page_' ) || 'toplevel_page_bmw-dashboard' === $screen->id;
 }
 
 add_action( 'admin_enqueue_scripts', function () {
@@ -24,8 +24,7 @@ add_filter( 'admin_body_class', function ( $classes ) {
 function bmw_admin_header( $title, $subtitle = '', $actions = '' ) {
 	echo '<header class="bmw-admin-header">';
 	echo '<div class="bmw-admin-header-copy">';
-	$section = current_user_can( 'bmw_participant_portal' ) && ! current_user_can( 'bmw_view_participants' ) ? 'Participant Portal' : 'Administration';
-	echo '<div class="bmw-admin-eyebrow">BMW Marathon <span>/</span> ' . esc_html( $section ) . '</div>';
+	echo '<div class="bmw-admin-eyebrow">BMW Marathon <span>/</span> Administration</div>';
 	echo '<h1 class="bmw-admin-title">' . esc_html( $title ) . '</h1>';
 	if ( $subtitle ) echo '<p class="bmw-admin-subtitle">' . esc_html( $subtitle ) . '</p>';
 	echo '</div>';

@@ -17,7 +17,7 @@ add_action( 'bmw_participant_created', function ( $id ) {
 	if ( $o['notify_admin'] && is_email( $o['admin_to'] ) )
 		bmw_send( $o['admin_to'], '[' . bmw_get( 'event_name' ) . '] New registration ' . $p['registration_id'], "Registration ID: {$p['registration_id']}\nBIB: {$p['bib_number']}\nName: {$p['full_name']}\nCategory: {$p['race_category']}\nEntered by: " . wp_get_current_user()->display_name );
 	if ( $o['notify_participant'] && is_email( $p['email'] ) )
-		bmw_send( $p['email'], bmw_get( 'event_name' ) . ' registration confirmed', "Dear {$p['full_name']},\n\nYour registration for " . bmw_get( 'event_name' ) . " has been recorded.\n\nRegistration ID: {$p['registration_id']}\nBIB number: {$p['bib_number']}\nCategory: {$p['race_category']}\n\nSign in to edit: " . bmw_page_url( 'admin-login' ) . "\n\n" . bmw_get( 'organizer' ) );
+		bmw_send( $p['email'], bmw_get( 'event_name' ) . ' registration confirmed', "Dear {$p['full_name']},\n\nYour registration for " . bmw_get( 'event_name' ) . " has been recorded.\n\nRegistration ID: {$p['registration_id']}\nBIB number: {$p['bib_number']}\nCategory: {$p['race_category']}\n\nSign in to edit: " . bmw_login_page_url() . "\n\n" . bmw_get( 'organizer' ) );
 } );
 
 add_action( 'admin_post_bmw_save_email', function () {

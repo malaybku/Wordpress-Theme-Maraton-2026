@@ -10,7 +10,7 @@ function bmw_valid_mobile( $value ) {
 }
 
 function bmw_auth_redirect( $code ) {
-	wp_safe_redirect( add_query_arg( 'bmw_auth', $code, bmw_page_url( 'admin-login' ) ) ); exit;
+	wp_safe_redirect( add_query_arg( 'bmw_auth', $code, bmw_login_page_url() ) ); exit;
 }
 
 function bmw_find_participant_by_mobile( $mobile ) {
@@ -53,7 +53,7 @@ function bmw_participant_login() {
 	if ( ! $user || ! in_array( 'bmw_participant', (array) $user->roles, true ) ) bmw_auth_redirect( 'login_error' );
 	$result = wp_signon( [ 'user_login' => $user->user_login, 'user_password' => $password, 'remember' => true ], false );
 	if ( is_wp_error( $result ) ) bmw_auth_redirect( 'login_error' );
-	wp_safe_redirect( admin_url( 'admin.php?page=' . BMW_PAGE ) ); exit;
+	wp_safe_redirect( bmw_participants_page_url() ); exit;
 }
 
 add_action( 'admin_post_bmw_participant_register', 'bmw_participant_register' );
@@ -85,5 +85,5 @@ function bmw_participant_register() {
 	wp_set_current_user( $user_id );
 	wp_set_auth_cookie( $user_id );
 	do_action( 'wp_login', $user->user_login, $user );
-	wp_safe_redirect( admin_url( 'admin.php?page=' . BMW_PAGE ) ); exit;
+	wp_safe_redirect( bmw_participants_page_url() ); exit;
 }
