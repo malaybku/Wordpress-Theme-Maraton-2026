@@ -10,10 +10,10 @@ a{color:var(--blue)}img,video,iframe,object,embed{max-width:100%}img{height:auto
 .wrap{max-width:calc(var(--w) + 40px);margin:0 auto;padding:0 20px}.site-header .wrap{max-width:1320px}.participant-auth{max-width:1000px}.narrow{max-width:760px}.measure{max-width:760px}
 .skip{position:absolute;left:-999px}.skip:focus{left:10px;top:10px;background:#fff;padding:8px;z-index:99}
 .page-loader{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;background:var(--navy);color:#fff;pointer-events:none;animation:bmw-loader-out .35s ease 1.25s forwards}
-.page-loader-text{display:flex;align-items:center;gap:12px;font:700 clamp(1.5rem,4vw,2.5rem)/1 var(--display);letter-spacing:.08em;text-transform:uppercase;animation:bmw-loader-in .8s ease both}
-.page-loader-dots{display:inline-flex;gap:5px}.page-loader-dots i{width:6px;height:6px;border-radius:50%;background:var(--green);animation:bmw-loader-dot .65s ease infinite alternate}.page-loader-dots i:nth-child(2){animation-delay:.15s}.page-loader-dots i:nth-child(3){animation-delay:.3s}
+.page-loader-text{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center;animation:bmw-loader-in .8s ease both}
+.page-loader-event{font:700 clamp(1.5rem,4vw,2.5rem)/1 var(--display);letter-spacing:.08em;text-transform:uppercase}
+.page-loader-organizer{font:600 clamp(.75rem,1.5vw,.95rem)/1.4 var(--body);letter-spacing:.12em;text-transform:uppercase;color:#d5def0}
 @keyframes bmw-loader-in{from{opacity:0;transform:translateY(14px);letter-spacing:.2em}to{opacity:1;transform:translateY(0);letter-spacing:.08em}}
-@keyframes bmw-loader-dot{to{opacity:.25;transform:translateY(-5px)}}
 @keyframes bmw-loader-out{to{opacity:0;visibility:hidden}}
 :focus-visible{outline:3px solid var(--green);outline-offset:3px}
 section[id]{scroll-margin-top:76px}
@@ -25,7 +25,7 @@ section[id]{scroll-margin-top:76px}
 .btn-ghost{border-color:#fff;color:#fff;background:transparent}.btn-ghost:hover{background:#fff;color:var(--navy)}
 .btn-ghost-dark{border-color:var(--blue);color:var(--blue);background:#fff}.btn-ghost-dark:hover{background:var(--blue);color:#fff}
 .participant-auth-section,.participant-dashboard-section{background:var(--mist)}
-.participant-auth-bar,.dashboard-titlebar{margin:0 0 28px;padding:30px 0;border-radius:0;background:linear-gradient(120deg,var(--navy),var(--blue));box-shadow:0 14px 34px rgba(16,24,40,.18);color:#fff}
+.participant-auth-bar,.dashboard-titlebar{margin:0 0 28px;padding:50px 0;border-radius:0;background:linear-gradient(120deg,var(--navy),var(--blue));box-shadow:0 14px 34px rgba(16,24,40,.18);color:#fff}
 .participant-auth-bar-inner,.dashboard-titlebar-inner{display:flex;align-items:center;justify-content:space-between;gap:24px}
 .participant-auth-bar h1,.dashboard-titlebar h1{margin:0;color:#fff;font-size:clamp(2rem,4vw,3.2rem)}
 .participant-auth-bar p,.dashboard-titlebar p{max-width:650px;margin:10px 0 0;color:#d5def0}
@@ -37,7 +37,7 @@ section[id]{scroll-margin-top:76px}
 /* Header */
 .site-header{position:fixed;inset:0 0 auto 0;z-index:50;color:#fff;transition:background .3s}
 .site-header.solid{background:var(--navy);box-shadow:0 3px 18px rgba(0,0,0,.3)}
-.site-header.participant-header,.site-header.participant-header.solid{background:var(--blue)}
+.site-header.participant-header,.site-header.participant-header.solid{background:#101828}
 .bar{display:flex;align-items:center;justify-content:space-between;height:72px;gap:16px}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 1.25rem var(--display);letter-spacing:.04em;text-transform:uppercase}
 .brand-logo{width:var(--bmw-logo-width,44px);height:auto;max-width:100%;object-fit:contain}
@@ -84,6 +84,7 @@ section[id]{scroll-margin-top:76px}
 /* Sections */
 .section{padding:96px 0}.section.alt{background:var(--mist)}
 main>.section:first-child{padding-top:140px}
+main>.section.participant-auth-section:first-child,main>.section.participant-dashboard-section:first-child{padding-top:72px}
 .section h2{font-size:clamp(2.3rem,5.5vw,3.8rem)}
 .section h2:after,.closing h2:after{content:"";display:block;width:72px;height:6px;margin-top:16px;border-radius:3px;background:var(--red)}
 
