@@ -178,6 +178,11 @@ function bmw_dashboard_field( $key, $label, $value, $type, $options = [], $requi
 	echo '</div>';
 }
 
+function bmw_participant_dashboard_titlebar() {
+	if ( ! current_user_can( 'bmw_participant_portal' ) ) return;
+	echo '<div class="dashboard-titlebar"><div class="wrap participant-dashboard dashboard-titlebar-inner"><div><span class="participant-auth-eyebrow">BMW Marathon · Participant access</span><h1>Participants Dashboard</h1><p>Review your registration, update your details, and manage your documents.</p></div><a class="btn btn-ghost" href="' . esc_url( wp_logout_url( home_url( '/' ) ) ) . '">Log out</a></div></div>';
+}
+
 function bmw_participant_dashboard() {
 	global $wpdb;
 	if ( ! current_user_can( 'bmw_participant_portal' ) ) {
@@ -185,7 +190,6 @@ function bmw_participant_dashboard() {
 		return;
 	}
 	$current = bmw_current_participant();
-	echo '<div class="dashboard-titlebar"><div><span class="participant-auth-eyebrow">BMW Marathon · Participant access</span><h1>Participants Dashboard</h1><p>Review your registration, update your details, and manage your documents.</p></div><a class="btn btn-ghost" href="' . esc_url( wp_logout_url( home_url( '/' ) ) ) . '">Log out</a></div>';
 	bmw_dashboard_notices();
 	if ( false === $current ) {
 		echo '<div class="dashboard-card"><div class="dashboard-notice dashboard-notice-error"><p>This registration is linked to another account. Contact the event organizer.</p></div></div>';

@@ -20,3 +20,11 @@ function bmw_register_roles() {
 	add_role( 'bmw_participant', 'BMW Participant', [ 'read' => true, 'bmw_participant_portal' => true ] );
 	if ( $admin = get_role( 'administrator' ) ) foreach ( bmw_caps() as $c ) $admin->add_cap( $c );
 }
+
+add_filter( 'show_admin_bar', function ( $show ) {
+	$user = wp_get_current_user();
+	if ( $user->ID && in_array( 'bmw_participant', (array) $user->roles, true ) && ! current_user_can( 'bmw_view_participants' ) ) {
+		return false;
+	}
+	return $show;
+} );

@@ -2,11 +2,12 @@
 $auth_message = bmw_auth_message( sanitize_key( wp_unslash( $_GET['bmw_auth'] ?? '' ) ) );
 $can_portal = current_user_can( 'bmw_participant_portal' );
 ?>
-<section class="section participant-auth-section"><div class="wrap participant-auth">
-<div class="participant-auth-bar">
+<section class="section participant-auth-section">
+<div class="participant-auth-bar"><div class="wrap participant-auth participant-auth-bar-inner">
 	<div><span class="participant-auth-eyebrow">BMW Marathon · Participant access</span><h1>Participants Login / Register</h1><p>Access your registration form securely with your mobile number and password.</p></div>
 	<a class="btn btn-ghost" href="<?php echo esc_url( home_url( '/' ) ); ?>">Back to home</a>
-</div>
+</div></div>
+<div class="wrap participant-auth">
 <?php if ( $auth_message ) : ?><p class="note"><?php echo esc_html( $auth_message ); ?></p><?php endif; ?>
 <?php if ( is_user_logged_in() && $can_portal ) : ?>
 <div class="card participant-auth-card participant-account-card"><span class="participant-auth-eyebrow dark">Your account</span><h2>Ready for your form?</h2><p>Your participant dashboard is available on the frontend.</p><p><a class="btn btn-red" href="<?php echo esc_url( bmw_participants_page_url() ); ?>">Open Participants dashboard</a> <a class="btn btn-ghost-dark" href="<?php echo esc_url( wp_logout_url( home_url( '/' ) ) ); ?>">Log out</a></p></div>
