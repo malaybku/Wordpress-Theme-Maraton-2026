@@ -37,6 +37,7 @@ section[id]{scroll-margin-top:76px}
 /* Header */
 .site-header{position:fixed;inset:0 0 auto 0;z-index:50;color:#fff;transition:background .3s}
 .site-header.solid{background:var(--navy);box-shadow:0 3px 18px rgba(0,0,0,.3)}
+.site-header.participant-header,.site-header.participant-header.solid{background:var(--blue)}
 .bar{display:flex;align-items:center;justify-content:space-between;height:72px;gap:16px}
 .brand{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font:700 1.25rem var(--display);letter-spacing:.04em;text-transform:uppercase}
 .brand-logo{width:var(--bmw-logo-width,44px);height:auto;max-width:100%;object-fit:contain}
