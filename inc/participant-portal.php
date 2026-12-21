@@ -203,6 +203,7 @@ function bmw_participant_dashboard() {
 		$status = $current['registration_status'];
 		echo '<div class="dashboard-status"><strong>Registration ID: ' . esc_html( $current['registration_id'] ) . '</strong><span class="dashboard-badge dashboard-badge-' . esc_attr( sanitize_html_class( $status ) ) . '">' . esc_html( bmw_statuses()[ $status ] ?? $status ) . '</span></div>';
 	}
+	if ( $id && 'approved' === $current['registration_status'] ) echo '<div class="dashboard-actions dashboard-receipt-action"><a class="btn btn-red" target="_blank" href="' . esc_url( bmw_receipt_url( $id ) ) . '">Receipt / Print application</a></div>';
 	echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="bmw_participant_portal_save"><input type="hidden" name="id" value="' . $id . '">';
 	wp_nonce_field( 'bmw_participant_portal_save' );
 	echo '<section class="dashboard-card"><h2>Participant details</h2><p>Fields marked * are required.</p><div class="dashboard-grid">';
