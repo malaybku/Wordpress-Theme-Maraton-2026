@@ -2,6 +2,10 @@
 if ( ! defined( 'ABSPATH' ) ) exit;
 
 add_action( 'admin_menu', function () {
+	if ( current_user_can( 'bmw_participant_portal' ) && ! current_user_can( 'bmw_view_participants' ) ) {
+		add_menu_page( 'Participant Portal', 'Participant Portal', 'bmw_participant_portal', BMW_PAGE, 'bmw_participant_portal', 'dashicons-admin-users', 30 );
+		return;
+	}
 	add_menu_page( 'BMW Marathon', 'BMW MARATHON', 'bmw_view_participants', 'bmw-dashboard', 'bmw_page_dashboard', 'dashicons-awards', 30 );
 	add_submenu_page( 'bmw-dashboard', 'Dashboard', 'Dashboard', 'bmw_view_participants', 'bmw-dashboard', 'bmw_page_dashboard' );
 	add_submenu_page( 'bmw-dashboard', 'Event Settings', 'Event Settings', 'bmw_manage_settings', 'bmw-settings', 'bmw_page_settings' );

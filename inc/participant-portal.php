@@ -1,0 +1,197 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) exit;
+
+function bmw_portal_field_keys() {
+	return [ 'full_name', 'date_of_birth', 'gender', 'blood_group', 'mobile_number', 'email', 'emergency_phone', 'medical_conditions', 'race_category', 't_shirt_size', 'declaration_accepted' ];
+}
+
+function bmw_portal_guardian_keys() {
+	return [ 'guardian_name', 'guardian_relationship', 'guardian_mobile', 'guardian_id_number', 'guardian_presence' ];
+}
+
+function bmw_portal_fields( $guardian = false ) {
+	$keys = $guardian ? bmw_portal_guardian_keys() : bmw_portal_field_keys();
+	return array_intersect_key( bmw_fields(), array_flip( $keys ) );
+}
+
+function bmw_current_participant() {
+	global $wpdb;
+	$uid = get_current_user_id();
+	if ( ! $uid ) return null;
+	$t = $wpdb->prefix . 'bmw_participants';
+	$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE user_id = %d ORDER BY id DESC LIMIT 1", $uid ), ARRAY_A );
+	if ( $row ) return $row;
+	$email = wp_get_current_user()->user_email;
+	if ( ! is_email( $email ) ) return null;
+	$match = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM $t WHERE email = %s ORDER BY id DESC LIMIT 1", $email ), ARRAY_A );
+	if ( ! $match ) return null;
+	if ( ! empty( $match['user_id'] ) ) {
+		if ( (int) $match['user_id'] === $uid ) return $match;
+		return false;
+	}
+	$wpdb->update( $t, [ 'user_id' => $uid ], [ 'id' => $match['id'] ] );
+	$match['user_id'] = $uid;
+	return $match;
+}
+
+function bmw_portal_has_scanned_form( $pid ) {
+	global $wpdb;
+	return (bool) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$wpdb->prefix}bmw_documents WHERE participant_id = %d AND document_type = 'scanned_form' LIMIT 1", $pid ) );
+}
+
+function bmw_portal_send_confirmation( $pid, $created ) {
+	$p = bmw_participant( $pid );
+	if ( ! $p || ! is_email( $p['email'] ) ) return false;
+	$o = bmw_email_opts();
+	if ( $created && ! empty( $o['notify_participant'] ) ) return true;
+	$status = bmw_statuses()[ $p['registration_status'] ] ?? $p['registration_status'];
+	$subject = bmw_get( 'event_name' ) . ( $created ? ' registration confirmed' : ' registration updated' );
+	$body = "Dear {$p['full_name']},\n\nYour registration for " . bmw_get( 'event_name' ) . ' has been ' . ( $created ? 'submitted and approved' : 'updated' ) . ".\n\nRegistration ID: {$p['registration_id']}\nBIB number: {$p['bib_number']}\nStatus: {$status}\n\nYou can sign in to edit your registration at " . admin_url( 'admin.php?page=' . BMW_PAGE ) . "\n\n" . bmw_get( 'organizer' );
+	return bmw_send( $p['email'], $subject, $body );
+}
+
+function bmw_portal_collect() {
+	$collected = bmw_collect( $_POST );
+	$data = [];
+	foreach ( array_merge( bmw_portal_field_keys(), bmw_portal_guardian_keys() ) as $key ) $data[ $key ] = $collected[ $key ];
+	return $data;
+}
+
+add_action( 'admin_post_bmw_participant_portal_save', function () {
+	global $wpdb;
+	if ( ! current_user_can( 'bmw_participant_portal' ) ) wp_die( 'Not allowed.', 403 );
+	check_admin_referer( 'bmw_participant_portal_save' );
+	$current = bmw_current_participant();
+	if ( false === $current ) wp_die( 'This registration is linked to another account.', 403 );
+	$id = $current ? (int) $current['id'] : 0;
+	if ( ! empty( $_POST['id'] ) && (int) $_POST['id'] !== $id ) wp_die( 'Invalid registration.', 403 );
+	$data = bmw_portal_collect();
+	$validation = array_merge( [ 'bib_number' => null, 'registration_fee' => null, 'admin_remarks' => null ], $current ?: [], $data );
+	$errors = bmw_validate( $validation, $id );
+	if ( empty( $data['email'] ) ) $errors[] = 'Email is required.';
+	elseif ( ! is_email( $data['email'] ) ) $errors[] = 'Email is not valid.';
+	if ( null !== $validation['age'] && $validation['age'] < 18 ) {
+		foreach ( [ 'guardian_name', 'guardian_relationship', 'guardian_mobile', 'guardian_id_number' ] as $key ) {
+			if ( empty( $data[ $key ] ) ) $errors[] = bmw_fields()[ $key ][0] . ' is required for participants under 18.';
+		}
+	}
+	$has_scanned = $id ? bmw_portal_has_scanned_form( $id ) : false;
+	if ( ! $has_scanned && empty( $_FILES['doc_scanned_form']['name'] ) ) $errors[] = 'Scanned registration form is required.';
+	$errors = array_unique( $errors );
+	if ( $errors ) {
+		set_transient( 'bmw_form_' . get_current_user_id(), [ 'errors' => $errors, 'data' => $validation ], 120 );
+		wp_safe_redirect( bmw_url() ); exit;
+	}
+	$data['date_of_birth'] = $validation['date_of_birth'];
+	$data['age'] = $validation['age'];
+	$data['updated_at'] = current_time( 'mysql' );
+	$created = ! $id;
+	$t = $wpdb->prefix . 'bmw_participants';
+	$wpdb->query( 'START TRANSACTION' );
+	if ( $created ) {
+		$data['registration_id'] = bmw_next_registration_id();
+		$data['bib_number'] = bmw_next_bib();
+		$data['registration_status'] = 'approved';
+		$data['payment_status'] = 'unpaid';
+		$data['registration_fee'] = bmw_default_fee( $data['race_category'] );
+		$data['created_by'] = get_current_user_id();
+		$data['user_id'] = get_current_user_id();
+		$data['created_at'] = $data['updated_at'];
+		$ok = (bool) $wpdb->insert( $t, $data );
+		$id = (int) $wpdb->insert_id;
+	} else {
+		$data['registration_status'] = $current['registration_status'];
+		$data['user_id'] = get_current_user_id();
+		$ok = false !== $wpdb->update( $t, $data, [ 'id' => $id, 'user_id' => get_current_user_id() ] );
+	}
+	if ( ! $ok || ! $id ) { $wpdb->query( 'ROLLBACK' ); wp_die( 'Could not save the registration. Nothing was changed.' ); }
+	$wpdb->query( 'COMMIT' );
+	$upload_errors = bmw_handle_uploads( $id, true );
+	$has_scanned = bmw_portal_has_scanned_form( $id );
+	if ( ! $has_scanned ) {
+		if ( $created ) {
+			foreach ( $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}bmw_documents WHERE participant_id = %d", $id ) ) as $doc ) {
+				$path = bmw_doc_path( $doc );
+				if ( $path ) wp_delete_file( $path );
+			}
+			$wpdb->delete( $wpdb->prefix . 'bmw_documents', [ 'participant_id' => $id ] );
+			$wpdb->delete( $t, [ 'id' => $id ] );
+			set_transient( 'bmw_form_' . get_current_user_id(), [ 'errors' => [ 'Scanned registration form is required. Please upload it and submit again.' ], 'data' => $validation ], 120 );
+		} else {
+			set_transient( 'bmw_notice_' . get_current_user_id(), [ 'error', 'Scanned registration form is required. Your other changes were saved.' ], 120 );
+		}
+		wp_safe_redirect( bmw_url() ); exit;
+	}
+	bmw_audit( $created ? 'participant_created' : 'participant_updated', 'participant', $id );
+	if ( $created ) do_action( 'bmw_participant_created', $id );
+	$mail_sent = bmw_portal_send_confirmation( $id, $created );
+	if ( $upload_errors ) $notice = [ 'warn', 'Saved, but some files were not uploaded: ' . implode( ' ', $upload_errors ) ];
+	elseif ( ! $mail_sent ) $notice = [ 'warn', 'Registration saved, but the confirmation email could not be sent.' ];
+	else $notice = [ 'success', $created ? 'Registration submitted and approved.' : 'Registration updated.' ];
+	set_transient( 'bmw_notice_' . get_current_user_id(), $notice, 120 );
+	wp_safe_redirect( bmw_url() ); exit;
+} );
+
+function bmw_participant_portal() {
+	global $wpdb;
+	if ( ! current_user_can( 'bmw_participant_portal' ) ) wp_die( 'Not allowed.', 403 );
+	$current = bmw_current_participant();
+	echo '<div class="wrap">';
+	bmw_notices();
+	if ( false === $current ) {
+		echo '<div class="alert alert-danger"><p class="mb-0">This registration is linked to another account. Contact the event organizer.</p></div></div>';
+		return;
+	}
+	$tr = get_transient( 'bmw_form_' . get_current_user_id() );
+	if ( $tr ) {
+		delete_transient( 'bmw_form_' . get_current_user_id() );
+		$keys = array_flip( array_merge( bmw_portal_field_keys(), bmw_portal_guardian_keys() ) );
+		$current = array_merge( $current ?: [], array_intersect_key( $tr['data'], $keys ) );
+		foreach ( $tr['errors'] as $error ) echo '<div class="alert alert-danger"><p class="mb-0">' . esc_html( $error ) . '</p></div>';
+	}
+	$id = $current ? (int) $current['id'] : 0;
+	$actions = '<a class="btn btn-outline-light" href="' . esc_url( wp_logout_url( home_url( '/' ) ) ) . '">Log out</a>';
+	bmw_admin_header( $id ? 'Edit your registration' : 'Participant registration', $id ? 'Update your details and documents. Admin-controlled fields stay unchanged.' : 'Sign in and submit your details. New registrations are approved after the required documents are received.', $actions );
+	if ( $id ) echo '<p><strong>Registration ID:</strong> ' . esc_html( $current['registration_id'] ) . ' ' . bmw_admin_badge( bmw_statuses()[ $current['registration_status'] ] ?? $current['registration_status'], $current['registration_status'] ) . '</p>';
+	echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="bmw_participant_portal_save"><input type="hidden" name="id" value="' . $id . '">';
+	wp_nonce_field( 'bmw_participant_portal_save' );
+	bmw_admin_card_start( 'Participant details', 'Fields marked * are required.' );
+	echo '<div class="row g-3">';
+	foreach ( bmw_portal_fields() as $key => $field ) bmw_admin_field( $key, $field[0], $current[ $key ] ?? '', $field[1], $field[4] ?? [], ! empty( $field[3] ) || 'email' === $key );
+	echo '</div>'; bmw_admin_card_end();
+	bmw_admin_card_start( 'Guardian (all fields; required under 18)', 'Complete these fields when the participant is under 18.' );
+	echo '<div class="row g-3" id="bmw-portal-guardian">';
+	foreach ( bmw_portal_fields( true ) as $key => $field ) bmw_admin_field( $key, $field[0], $current[ $key ] ?? '', $field[1], $field[4] ?? [], false );
+	echo '</div>'; bmw_admin_card_end();
+	$docs = $id ? $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}bmw_documents WHERE participant_id = %d AND document_type IN ('scanned_form','photo') ORDER BY id", $id ) ) : [];
+	$doc_map = [];
+	foreach ( $docs as $doc ) $doc_map[ $doc->document_type ] = $doc;
+	bmw_admin_card_start( 'Documents', 'PDF, JPG, JPEG or PNG, up to ' . size_format( bmw_max_upload() ) . ' each.' );
+	echo '<div class="row g-3">';
+	foreach ( [ 'scanned_form', 'photo' ] as $type ) {
+		$label = bmw_doc_types()[ $type ];
+		$required = 'scanned_form' === $type && empty( $doc_map[ $type ] );
+		$accept = 'photo' === $type ? '.jpg,.jpeg,.png' : '.pdf,.jpg,.jpeg,.png';
+		echo '<div class="col-12 col-md-6"><label class="form-label" for="doc_' . esc_attr( $type ) . '">' . esc_html( $label ) . ( $required ? ' *' : '' ) . '</label>';
+		echo '<input class="form-control" type="file" id="doc_' . esc_attr( $type ) . '" name="doc_' . esc_attr( $type ) . '" accept="' . esc_attr( $accept ) . '"' . ( $required ? ' required' : '' ) . '>';
+		if ( ! empty( $doc_map[ $type ] ) ) echo '<div class="form-text">Current: <a href="' . esc_url( bmw_doc_link( $doc_map[ $type ]->id ) ) . '" target="_blank">' . esc_html( $doc_map[ $type ]->original_filename ) . '</a></div>';
+		echo '</div>';
+	}
+	echo '</div>'; bmw_admin_card_end();
+	echo '<div class="d-flex flex-wrap gap-2"><button class="btn btn-primary">' . ( $id ? 'Save changes' : 'Submit registration' ) . '</button></div></form>';
+	?>
+	<script>
+	(function(){
+	  var dob=document.getElementById('date_of_birth'),eventDate=<?php echo wp_json_encode( bmw_get( 'event_date' ) ?: '' ); ?>;
+	  var fields=['guardian_name','guardian_relationship','guardian_mobile','guardian_id_number','guardian_presence'];
+	  function toggleGuardian(){
+	    var minor=false;
+	    if(dob.value){var birth=new Date(dob.value+'T00:00:00'),on=eventDate?new Date(eventDate+'T00:00:00'):new Date(),age=on.getFullYear()-birth.getFullYear(),month=on.getMonth()-birth.getMonth();if(month<0||(month===0&&on.getDate()<birth.getDate()))age--;minor=age<18;}
+	    fields.forEach(function(id){var field=document.getElementById(id);if(field)field.required=minor;});
+	  }
+	  if(dob){dob.addEventListener('change',toggleGuardian);toggleGuardian();}
+	})();
+	</script>
+	<?php
+	echo '</div>';
+}

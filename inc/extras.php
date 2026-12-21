@@ -94,10 +94,10 @@ function bmw_page_forms() {
 /* ---------- User roles page ---------- */
 function bmw_page_roles() {
 	if ( ! current_user_can( 'bmw_manage_all' ) ) wp_die( 'Not allowed.', 403 );
-	$users = get_users( [ 'role__in' => [ 'administrator', 'bmw_super_admin', 'bmw_event_manager', 'bmw_registration_operator' ] ] );
+	$users = get_users( [ 'role__in' => [ 'administrator', 'bmw_super_admin', 'bmw_event_manager', 'bmw_registration_operator', 'bmw_participant' ] ] );
 	echo '<div class="wrap">';
-	bmw_admin_header( 'User roles', 'Manage access for event administrators and registration operators.' );
-	echo '<p class="text-muted">Create users and choose a role in <a href="' . esc_url( admin_url( 'user-new.php' ) ) . '">Users</a>. Roles: BMW Super Admin (everything), BMW Event Manager (participants, approvals, settings, route, gallery, reports, exports), BMW Registration Operator (add and edit participants, upload documents, receipts; cannot view stored documents).</p>';
+	bmw_admin_header( 'User roles', 'Manage staff and participant access.' );
+	echo '<p class="text-muted">Create users and choose a role in <a href="' . esc_url( admin_url( 'user-new.php' ) ) . '">Users</a>. Roles: BMW Super Admin (everything), BMW Event Manager (participants, approvals, settings, route, gallery, reports, exports), BMW Registration Operator (add and edit participants, upload documents, receipts; cannot view stored documents), BMW Participant (self-service registration; registrations link by account email).</p>';
 	bmw_admin_card_start( 'BMW users' );
 	echo '<table class="widefat striped table table-hover align-middle"><thead><tr><th>User</th><th>Email</th><th>Role</th></tr></thead><tbody>';
 	foreach ( $users as $u ) echo '<tr><td><a href="' . esc_url( get_edit_user_link( $u->ID ) ) . '">' . esc_html( $u->display_name ) . '</a></td><td>' . esc_html( $u->user_email ) . '</td><td>' . esc_html( implode( ', ', array_map( fn( $r ) => translate_user_role( wp_roles()->roles[ $r ]['name'] ?? $r ), $u->roles ) ) ) . '</td></tr>';

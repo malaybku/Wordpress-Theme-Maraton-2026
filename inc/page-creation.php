@@ -37,6 +37,7 @@ add_action( 'after_switch_theme', function () {
 			wp_update_nav_menu_item( $mid, 0, [ 'menu-item-object-id' => $ids[ $s ], 'menu-item-object' => 'page',
 				'menu-item-type' => 'post_type', 'menu-item-status' => 'publish' ] );
 		}
+		wp_update_nav_menu_item( $mid, 0, [ 'menu-item-title' => 'Participant Login', 'menu-item-url' => wp_login_url( admin_url( 'admin.php?page=' . BMW_PAGE ) ), 'menu-item-status' => 'publish' ] );
 		$loc = get_theme_mod( 'nav_menu_locations', [] ); $loc['primary'] = $mid; set_theme_mod( 'nav_menu_locations', $loc );
 	}
 	update_option( 'bmw_pages', $ids );
@@ -63,7 +64,10 @@ function bmw_onepage_nav() {
 	$items = [ 'home' => 'Home', 'about' => 'About Marathon', 'route' => 'Marathon Route', 'registration' => 'Registration', 'gallery' => 'Gallery' ];
 	echo '<ul class="menu">';
 	foreach ( $items as $id => $l ) echo '<li><a data-s="' . esc_attr( $id ) . '" href="' . esc_url( is_front_page() ? '#' . $id : bmw_anchor( $id ) ) . '">' . esc_html( $l ) . '</a></li>';
-	echo '</ul>';
+	$portal_url = admin_url( 'admin.php?page=' . BMW_PAGE );
+	$login_url = is_user_logged_in() ? $portal_url : wp_login_url( $portal_url );
+	$login_label = is_user_logged_in() ? 'Participant Portal' : 'Participant Login';
+	echo '<li><a href="' . esc_url( $login_url ) . '">' . esc_html( $login_label ) . '</a></li></ul>';
 }
 
 /** The separate pages still exist but send visitors to the matching section (verification keeps its code). */

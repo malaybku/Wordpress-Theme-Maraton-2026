@@ -19,21 +19,25 @@ function bmw_store_upload( $pid, $type, $name, $tmp, $err, $size ) {
 	if ( ! isset( $ok[ $ext ] ) ) return "$name: only PDF, JPG, JPEG or PNG allowed.";
 	$mime = ( new finfo( FILEINFO_MIME_TYPE ) )->file( $tmp );
 	if ( $mime !== $ok[ $ext ] ) return "$name: file content does not match its extension.";
+	if ( 'photo' === $type && ! in_array( $mime, [ 'image/jpeg', 'image/png' ], true ) ) return "$name: participant photo must be JPG, JPEG or PNG.";
 	$dir = bmw_private_dir() . '/' . (int) $pid;
 	wp_mkdir_p( $dir );
 	$stored = strtolower( wp_generate_password( 24, false ) ) . '.' . $ext;
 	if ( ! move_uploaded_file( $tmp, "$dir/$stored" ) ) return "$name: could not be saved.";
-	$wpdb->insert( $wpdb->prefix . 'bmw_documents', [ 'participant_id' => $pid, 'document_type' => $type,
+	$inserted = $wpdb->insert( $wpdb->prefix . 'bmw_documents', [ 'participant_id' => $pid, 'document_type' => $type,
 		'original_filename' => sanitize_file_name( $name ), 'storage_path' => (int) $pid . '/' . $stored, 'file_type' => $mime,
 		'file_size' => (int) $size, 'uploaded_by' => get_current_user_id(), 'created_at' => current_time( 'mysql' ) ] );
+	if ( ! $inserted ) { wp_delete_file( "$dir/$stored" ); return "$name: could not be recorded."; }
 	bmw_audit( 'document_uploaded', 'participant', $pid, $type );
 	return true;
 }
 
-function bmw_handle_uploads( $pid ) {
+function bmw_handle_uploads( $pid, $participant_portal = false ) {
 	$errors = [];
-	if ( ! current_user_can( 'bmw_upload_documents' ) ) return $errors;
+	$allowed = $participant_portal ? current_user_can( 'bmw_participant_portal' ) : current_user_can( 'bmw_upload_documents' );
+	if ( ! $allowed ) return $errors;
 	foreach ( bmw_doc_types() as $type => $label ) {
+		if ( $participant_portal && ! in_array( $type, [ 'scanned_form', 'photo' ], true ) ) continue;
 		$key = 'doc_' . $type;
 		if ( empty( $_FILES[ $key ] ) ) continue;
 		$f = $_FILES[ $key ];
@@ -65,8 +69,13 @@ add_action( 'admin_post_bmw_download_doc', function () {
 	global $wpdb;
 	$id = absint( $_GET['id'] ?? 0 );
 	check_admin_referer( 'bmw_doc_' . $id );
-	if ( ! current_user_can( 'bmw_view_documents' ) ) wp_die( 'You are not allowed to view documents.', 403 );
 	$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}bmw_documents WHERE id = %d", $id ) );
+	$own = false;
+	if ( $row && current_user_can( 'bmw_participant_portal' ) ) {
+		$current = bmw_current_participant();
+		$own = $current && (int) $current['id'] === (int) $row->participant_id;
+	}
+	if ( ! current_user_can( 'bmw_view_documents' ) && ! $own ) wp_die( 'You are not allowed to view documents.', 403 );
 	$path = $row ? bmw_doc_path( $row ) : false;
 	if ( ! $path ) wp_die( 'File not found.', 404 );
 	bmw_audit( 'document_viewed', 'participant', $row->participant_id, $row->document_type );
