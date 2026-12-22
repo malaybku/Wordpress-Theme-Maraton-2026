@@ -13,6 +13,21 @@ function bmw_auth_redirect( $code ) {
 	wp_safe_redirect( add_query_arg( 'bmw_auth', $code, bmw_login_page_url() ) ); exit;
 }
 
+function bmw_check_auth_nonce( $action ) {
+	$nonce = isset( $_POST['_wpnonce'] ) ? sanitize_text_field( wp_unslash( $_POST['_wpnonce'] ) ) : '';
+	if ( ! $nonce || ! wp_verify_nonce( $nonce, $action ) ) bmw_auth_redirect( 'nonce_expired' );
+}
+
+function bmw_refresh_auth_nonce() {
+	nocache_headers();
+	wp_send_json_success( [
+		'login' => wp_create_nonce( 'bmw_participant_login' ),
+		'register' => wp_create_nonce( 'bmw_participant_register' ),
+	] );
+}
+add_action( 'wp_ajax_bmw_refresh_auth_nonce', 'bmw_refresh_auth_nonce' );
+add_action( 'wp_ajax_nopriv_bmw_refresh_auth_nonce', 'bmw_refresh_auth_nonce' );
+
 function bmw_find_participant_by_mobile( $mobile ) {
 	global $wpdb;
 	$rows = $wpdb->get_results( "SELECT * FROM {$wpdb->prefix}bmw_participants WHERE mobile_number IS NOT NULL ORDER BY id DESC", ARRAY_A );
@@ -38,6 +53,7 @@ function bmw_auth_message( $code ) {
 		'password_mismatch' => 'Passwords do not match.',
 		'mobile_exists' => 'This mobile number is already registered or linked to another account.',
 		'register_failed' => 'Could not create the account. Please try again.',
+		'nonce_expired' => 'Your form session expired. Please try again.',
 	];
 	return $messages[ $code ] ?? '';
 }
@@ -45,7 +61,7 @@ function bmw_auth_message( $code ) {
 add_action( 'admin_post_bmw_participant_login', 'bmw_participant_login' );
 add_action( 'admin_post_nopriv_bmw_participant_login', 'bmw_participant_login' );
 function bmw_participant_login() {
-	check_admin_referer( 'bmw_participant_login' );
+	bmw_check_auth_nonce( 'bmw_participant_login' );
 	$mobile = bmw_normalize_mobile( $_POST['mobile_number'] ?? '' );
 	$password = (string) ( $_POST['password'] ?? '' );
 	if ( ! bmw_valid_mobile( $mobile ) || '' === $password ) bmw_auth_redirect( 'login_error' );
@@ -60,7 +76,7 @@ add_action( 'admin_post_bmw_participant_register', 'bmw_participant_register' );
 add_action( 'admin_post_nopriv_bmw_participant_register', 'bmw_participant_register' );
 function bmw_participant_register() {
 	global $wpdb;
-	check_admin_referer( 'bmw_participant_register' );
+	bmw_check_auth_nonce( 'bmw_participant_register' );
 	$mobile = bmw_normalize_mobile( $_POST['mobile_number'] ?? '' );
 	$password = (string) ( $_POST['password'] ?? '' );
 	$confirm = (string) ( $_POST['password_confirm'] ?? '' );

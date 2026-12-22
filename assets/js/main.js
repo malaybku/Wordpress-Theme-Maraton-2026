@@ -4,6 +4,32 @@
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   var t = document.querySelector('.nav-toggle'), n = document.getElementById('primaryNav');
   if (t) t.addEventListener('click', function () { var o = n.classList.toggle('open'); t.setAttribute('aria-expanded', o); });
+  var authForms = document.querySelectorAll('.participant-auth-grid form');
+  if (authForms.length && window.BMW && BMW.authNonceUrl && window.fetch) {
+    var refreshAuthNonce = function () {
+      return fetch(BMW.authNonceUrl + '?action=bmw_refresh_auth_nonce', { credentials: 'same-origin', cache: 'no-store' })
+        .then(function (response) { return response.ok ? response.json() : false; })
+        .then(function (result) {
+          if (!result || !result.success || !result.data) return false;
+          authForms.forEach(function (form) {
+            var action = form.querySelector('input[name="action"]');
+            var field = form.querySelector('input[name="_wpnonce"]');
+            var key = action && 'bmw_participant_login' === action.value ? 'login' : 'register';
+            if (field && result.data[key]) field.value = result.data[key];
+          });
+          return true;
+        })
+        .catch(function () { return false; });
+    };
+    authForms.forEach(function (form) {
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (form.dataset.bmwSubmitting) return;
+        form.dataset.bmwSubmitting = 'true';
+        refreshAuthNonce().then(function () { form.submit(); });
+      });
+    });
+  }
   if (window.BMW && BMW.eventDate && document.getElementById('cd-d')) {
     var target = new Date(BMW.eventDate).getTime();
     var tick = function () {

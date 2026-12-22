@@ -13,7 +13,7 @@ add_action( 'after_setup_theme', function () {
 add_action( 'wp_enqueue_scripts', function () {
 	wp_enqueue_style( 'bmw-main', BMW_URI . '/assets/css/main.css', [], BMW_VERSION );
 	wp_enqueue_script( 'bmw-main', BMW_URI . '/assets/js/main.js', [], BMW_VERSION, true );
-	wp_localize_script( 'bmw-main', 'BMW', [ 'eventDate' => bmw_get( 'event_date' ) . ( bmw_get( 'start_time' ) ? 'T' . bmw_get( 'start_time' ) : '' ) ] );
+	wp_localize_script( 'bmw-main', 'BMW', [ 'eventDate' => bmw_get( 'event_date' ) . ( bmw_get( 'start_time' ) ? 'T' . bmw_get( 'start_time' ) : '' ), 'authNonceUrl' => admin_url( 'admin-ajax.php' ) ] );
 } );
 
 /** Logo URL: uploaded logo, else bundled placeholder. */

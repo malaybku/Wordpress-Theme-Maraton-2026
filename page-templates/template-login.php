@@ -1,4 +1,4 @@
-<?php /* Template Name: Participant Login / Register */ get_header();
+<?php /* Template Name: Participant Login / Register */ nocache_headers(); get_header();
 $auth_message = bmw_auth_message( sanitize_key( wp_unslash( $_GET['bmw_auth'] ?? '' ) ) );
 $can_portal = current_user_can( 'bmw_participant_portal' );
 ?>
