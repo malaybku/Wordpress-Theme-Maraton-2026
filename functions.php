@@ -1,6 +1,6 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) exit;
-define( 'BMW_VERSION', '1.2.10' );
+define( 'BMW_VERSION', '1.2.11' );
 define( 'BMW_DB_VERSION', '1.2.0' );
 define( 'BMW_DIR', get_template_directory() );
 define( 'BMW_URI', get_template_directory_uri() );

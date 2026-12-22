@@ -133,6 +133,15 @@ add_action( 'admin_post_bmw_save_participant', function () {
 	wp_safe_redirect( bmw_url( [ 'action' => 'view', 'id' => $id ] ) ); exit;
 } );
 
+function bmw_delete_participant_record( $id ) {
+	global $wpdb;
+	foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}bmw_documents WHERE participant_id = %d", $id ) ) as $doc )
+		if ( $p = bmw_doc_path( $doc ) ) wp_delete_file( $p );
+	$wpdb->delete( $wpdb->prefix . 'bmw_documents', [ 'participant_id' => $id ] );
+	$wpdb->delete( $wpdb->prefix . 'bmw_participants', [ 'id' => $id ] );
+	bmw_audit( 'participant_deleted', 'participant', $id );
+}
+
 /* ---------- Row actions ---------- */
 add_action( 'admin_post_bmw_participant_action', function () {
 	global $wpdb;
@@ -159,16 +168,35 @@ add_action( 'admin_post_bmw_participant_action', function () {
 			$msg[1] = 'Document deleted.'; break;
 		case 'delete':
 			if ( ! current_user_can( 'bmw_delete_participants' ) ) wp_die( 'Not allowed.', 403 );
-			foreach ( (array) $wpdb->get_results( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}bmw_documents WHERE participant_id = %d", $id ) ) as $doc )
-				if ( $p = bmw_doc_path( $doc ) ) wp_delete_file( $p );
-			$wpdb->delete( $wpdb->prefix . 'bmw_documents', [ 'participant_id' => $id ] );
-			$wpdb->delete( $t, [ 'id' => $id ] );
-			bmw_audit( 'participant_deleted', 'participant', $id );
+			bmw_delete_participant_record( $id );
 			$dest = bmw_url(); $msg[1] = 'Participant deleted.'; break;
 		default: wp_die( 'Unknown action.' );
 	}
 	set_transient( 'bmw_notice_' . get_current_user_id(), $msg, 120 );
 	wp_safe_redirect( $dest ); exit;
+} );
+
+add_action( 'admin_post_bmw_bulk_delete_participants', function () {
+	global $wpdb;
+	check_admin_referer( 'bmw_bulk_delete_participants' );
+	if ( ! current_user_can( 'bmw_delete_participants' ) ) wp_die( 'Not allowed.', 403 );
+	$ids = array_unique( array_filter( array_map( 'absint', (array) ( $_POST['ids'] ?? [] ) ) ) );
+	if ( ! $ids ) {
+		set_transient( 'bmw_notice_' . get_current_user_id(), [ 'error', 'Select at least one participant.' ], 120 );
+		wp_safe_redirect( bmw_url() ); exit;
+	}
+	$deleted = 0;
+	$wpdb->query( 'START TRANSACTION' );
+	foreach ( $ids as $id ) {
+		if ( ! bmw_participant( $id ) ) continue;
+		bmw_delete_participant_record( $id );
+		$deleted++;
+	}
+	$wpdb->query( 'COMMIT' );
+	if ( $deleted ) bmw_audit( 'participants_bulk_deleted', 'participant', 0, (string) $deleted );
+	$notice = $deleted ? [ 'success', sprintf( '%d participant(s) deleted.', $deleted ) ] : [ 'error', 'No valid participants selected.' ];
+	set_transient( 'bmw_notice_' . get_current_user_id(), $notice, 120 );
+	wp_safe_redirect( bmw_url() ); exit;
 } );
 
 function bmw_action_url( $op, $id, $extra = [] ) {
@@ -237,11 +265,21 @@ function bmw_screen_list() {
 	if ( current_user_can( 'bmw_export_data' ) ) foreach ( [ 'csv' => 'Export CSV', 'xlsx' => 'Export Excel', 'print' => 'Print / PDF' ] as $fm => $fl )
 		echo '<a class="btn btn-outline-secondary" target="' . ( 'print' === $fm ? '_blank' : '_self' ) . '" href="' . esc_url( wp_nonce_url( add_query_arg( array_merge( $_GET, [ 'action' => 'bmw_export', 'format' => $fm ] ), admin_url( 'admin-post.php' ) ), 'bmw_export' ) ) . '">' . esc_html( $fl ) . '</a> ';
 	echo '</form><p>' . (int) $total . ' participant(s)</p>';
-	echo '<table class="widefat striped table table-hover align-middle"><thead><tr><th>Registration ID</th><th>BIB</th><th>Name</th><th>Mobile</th><th>Age</th><th>Gender</th><th>Category</th><th>Status</th><th>Payment</th><th>Form</th><th>Receipt</th><th>Actions</th></tr></thead><tbody>';
-	if ( ! $rows ) echo '<tr><td colspan="12">No participants found. Add the first one from a signed paper form.</td></tr>';
+	$can_bulk_delete = current_user_can( 'bmw_delete_participants' ) && ! empty( $rows );
+	if ( $can_bulk_delete ) {
+		echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '" id="bmw-bulk-delete-form" onsubmit="return confirm(\'Delete the selected participants and all their documents? This cannot be undone.\');">';
+		wp_nonce_field( 'bmw_bulk_delete_participants' );
+		echo '<input type="hidden" name="action" value="bmw_bulk_delete_participants"><div class="d-flex flex-wrap gap-2 mb-3"><button type="submit" class="btn btn-danger">Bulk delete selected</button></div>';
+	}
+	echo '<table class="widefat striped table table-hover align-middle"><thead><tr>';
+	if ( $can_bulk_delete ) echo '<th><input type="checkbox" class="form-check-input" id="bmw-select-all" aria-label="Select all participants on this page"></th>';
+	echo '<th>Registration ID</th><th>BIB</th><th>Name</th><th>Mobile</th><th>Age</th><th>Gender</th><th>Category</th><th>Status</th><th>Payment</th><th>Form</th><th>Receipt</th><th>Actions</th></tr></thead><tbody>';
+	if ( ! $rows ) echo '<tr><td colspan="' . ( $can_bulk_delete ? 13 : 12 ) . '">No participants found. Add the first one from a signed paper form.</td></tr>';
 	foreach ( $rows as $r ) {
 		$v = bmw_url( [ 'action' => 'view', 'id' => $r->id ] );
-		echo '<tr><td><a href="' . esc_url( $v ) . '">' . esc_html( $r->registration_id ) . '</a></td><td>' . esc_html( $r->bib_number ) . '</td><td>' . esc_html( $r->full_name ) . '</td><td>' . esc_html( $r->mobile_number ) . '</td><td>' . esc_html( $r->age ) . '</td><td>' . esc_html( $r->gender ) . '</td><td>' . esc_html( $r->race_category ) . '</td>';
+		echo '<tr>';
+		if ( $can_bulk_delete ) echo '<td><input type="checkbox" class="form-check-input bmw-participant-select" name="ids[]" value="' . (int) $r->id . '" aria-label="Select ' . esc_attr( $r->full_name ) . '"></td>';
+		echo '<td><a href="' . esc_url( $v ) . '">' . esc_html( $r->registration_id ) . '</a></td><td>' . esc_html( $r->bib_number ) . '</td><td>' . esc_html( $r->full_name ) . '</td><td>' . esc_html( $r->mobile_number ) . '</td><td>' . esc_html( $r->age ) . '</td><td>' . esc_html( $r->gender ) . '</td><td>' . esc_html( $r->race_category ) . '</td>';
 		echo '<td>' . bmw_admin_badge( bmw_statuses()[ $r->registration_status ] ?? $r->registration_status, $r->registration_status ) . '</td><td>' . bmw_admin_badge( bmw_pay_statuses()[ $r->payment_status ] ?? $r->payment_status, $r->payment_status ) . '</td><td>' . ( $r->has_form ? 'Yes' : 'No' ) . '</td><td>' . ( $r->receipt_no ? esc_html( $r->receipt_no ) : '—' ) . '</td><td>';
 		echo '<a href="' . esc_url( $v ) . '">View</a>';
 		if ( current_user_can( 'bmw_generate_receipts' ) ) echo ' | <a target="_blank" href="' . esc_url( bmw_receipt_url( $r->id ) ) . '">Receipt</a>';
@@ -250,6 +288,7 @@ function bmw_screen_list() {
 		echo '</td></tr>';
 	}
 	echo '</tbody></table>';
+	if ( $can_bulk_delete ) echo '</form>';
 	echo '<div class="tablenav"><div class="tablenav-pages">' . wp_kses_post( paginate_links( [ 'base' => add_query_arg( 'paged', '%#%' ), 'format' => '', 'current' => $paged, 'total' => max( 1, (int) ceil( $total / $per ) ) ] ) ) . '</div></div>';
 }
 
