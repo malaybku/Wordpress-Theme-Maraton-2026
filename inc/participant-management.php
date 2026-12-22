@@ -101,7 +101,7 @@ add_action( 'admin_post_bmw_save_participant', function () {
 	if ( $errors ) { set_transient( 'bmw_form_' . get_current_user_id(), [ 'errors' => $errors, 'data' => $d ], 120 ); wp_safe_redirect( $back ); exit; }
 
 	$can_approve = current_user_can( 'bmw_approve_participants' );
-	if ( ! $can_approve ) { unset( $d['registration_status'], $d['payment_status'] ); }
+	if ( ! $can_approve ) { unset( $d['registration_status'] ); }
 	if ( null === $d['registration_fee'] && ! $id ) $d['registration_fee'] = bmw_default_fee( $d['race_category'] );
 	$d['updated_at'] = current_time( 'mysql' );
 
@@ -110,6 +110,7 @@ add_action( 'admin_post_bmw_save_participant', function () {
 		$cur = bmw_participant( $id );
 		if ( ! $cur ) { $wpdb->query( 'ROLLBACK' ); wp_die( 'Participant not found.' ); }
 		if ( empty( $d['bib_number'] ) ) $d['bib_number'] = $cur['bib_number'] ?: bmw_next_bib();
+		if ( null === $d['payment_status'] ) $d['payment_status'] = $cur['payment_status'];
 		$ok = false !== $wpdb->update( $t, $d, [ 'id' => $id ] );
 	} else {
 		$d['registration_id'] = bmw_next_registration_id();
@@ -279,10 +280,10 @@ function bmw_screen_form( $id ) {
 	echo '</table><h2>Registration</h2><table class="form-table">';
 	echo '<tr><th><label for="bib_number">BIB number</label></th><td><input class="form-control" name="bib_number" id="bib_number" value="' . esc_attr( $cur['bib_number'] ?? '' ) . '"><p class="description">Leave blank to assign the next BIB automatically.</p></td></tr>';
 	echo '<tr><th><label for="registration_fee">Registration fee</label></th><td><input type="number" step="0.01" class="form-control" name="registration_fee" id="registration_fee" value="' . esc_attr( $cur['registration_fee'] ?? '' ) . '"><p class="description">Blank uses the category or default fee.</p></td></tr>';
-	if ( current_user_can( 'bmw_approve_participants' ) ) {
-		foreach ( [ 'registration_status' => [ 'Registration status', bmw_statuses() ], 'payment_status' => [ 'Payment status', bmw_pay_statuses() ] ] as $k => [ $l, $o ] ) {
-			echo '<tr><th>' . esc_html( $l ) . '</th><td><select class="form-select" name="' . $k . '">'; foreach ( $o as $v => $lab ) echo '<option value="' . esc_attr( $v ) . '"' . selected( $cur[ $k ] ?? '', $v, false ) . '>' . esc_html( $lab ) . '</option>'; echo '</select></td></tr>';
-		}
+	foreach ( [ 'registration_status' => [ 'Registration status', bmw_statuses() ], 'payment_status' => [ 'Payment status', bmw_pay_statuses() ] ] as $k => [ $l, $o ] ) {
+		if ( 'registration_status' === $k && ! current_user_can( 'bmw_approve_participants' ) ) continue;
+		$value = $cur[ $k ] ?? ( 'payment_status' === $k ? 'unpaid' : '' );
+		echo '<tr><th>' . esc_html( $l ) . '</th><td><select class="form-select" name="' . $k . '">'; foreach ( $o as $v => $lab ) echo '<option value="' . esc_attr( $v ) . '"' . selected( $value, $v, false ) . '>' . esc_html( $lab ) . '</option>'; echo '</select></td></tr>';
 	}
 	echo '<tr><th><label for="admin_remarks">Admin remarks</label></th><td><textarea class="form-control" rows="3" name="admin_remarks" id="admin_remarks">' . esc_textarea( $cur['admin_remarks'] ?? '' ) . '</textarea></td></tr></table>';
 	if ( current_user_can( 'bmw_upload_documents' ) ) {

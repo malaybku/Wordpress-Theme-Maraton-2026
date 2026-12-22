@@ -426,9 +426,9 @@ body.bmw-admin .form-table input.regular-text,
 body.bmw-admin .form-table input.small-text,
 body.bmw-admin .form-table select,
 body.bmw-admin .form-table textarea,
-body.bmw-admin #bmw-stops input,
+body.bmw-admin #bmw-stops input:not([type="checkbox"]),
 body.bmw-admin #bmw-stops select,
-body.bmw-admin #bmw-gl input {
+body.bmw-admin #bmw-gl input:not([type="checkbox"]) {
 	border: 1px solid #cbd5e1;
 	border-radius: 7px;
 	background: #fff;
