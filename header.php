@@ -4,7 +4,10 @@
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
 <a class="skip" href="#main">Skip to content</a>
-<header class="site-header" id="siteHeader">
+<div class="page-loader" id="pageLoader" aria-hidden="true">
+	<div class="page-loader-text"><span class="page-loader-event"><?php echo esc_html( bmw_get( 'event_name' ) ); ?></span><span class="page-loader-organizer"><?php echo esc_html( bmw_get( 'organizer' ) ); ?></span></div>
+</div>
+<header class="site-header<?php echo is_page_template( 'page-templates/template-login.php' ) || is_page_template( 'page-templates/template-participants.php' ) ? ' participant-header' : ''; ?>" id="siteHeader">
 	<div class="wrap bar">
 		<a class="brand" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php bmw_logo_img( 'brand-logo' ); ?><span><?php echo esc_html( bmw_get( 'event_name' ) ); ?></span></a>
 		<button class="nav-toggle" aria-expanded="false" aria-controls="primaryNav">Menu</button>

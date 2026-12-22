@@ -42,6 +42,7 @@ function bmw_create_tables() {
 		registration_fee DECIMAL(10,2) NULL,
 		admin_remarks TEXT NULL,
 		created_by BIGINT UNSIGNED NULL,
+		user_id BIGINT UNSIGNED NULL,
 		created_at DATETIME NOT NULL,
 		updated_at DATETIME NOT NULL,
 		PRIMARY KEY  (id),
@@ -50,7 +51,8 @@ function bmw_create_tables() {
 		KEY mobile_number (mobile_number),
 		KEY full_name (full_name(100)),
 		KEY race_category (race_category),
-		KEY registration_status (registration_status)
+		KEY registration_status (registration_status),
+		KEY user_id (user_id)
 	) $c;";
 	$sql[] = "CREATE TABLE {$p}documents (
 		id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -166,6 +168,6 @@ function bmw_seed_route() {
 }
 
 /** Migration-safe: re-run dbDelta when the schema version changes. */
-add_action( 'admin_init', function () {
+add_action( 'init', function () {
 	if ( get_option( 'bmw_db_version' ) !== BMW_DB_VERSION ) { bmw_create_tables(); bmw_register_roles(); }
 } );

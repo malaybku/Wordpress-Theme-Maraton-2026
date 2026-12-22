@@ -17,6 +17,7 @@ function bmw_defaults() {
 		'about_bn'     => 'ব্যাংকুরার মাটি, প্রকৃতি ও মানুষের প্রাণশক্তিকে একসূত্রে বাঁধতে BANKURA MORNING WORKERS GROUP-এর উদ্যোগে আয়োজিত হচ্ছে MARATHON-2026। এই দৌড় শুধুমাত্র একটি প্রতিযোগিতা নয়, এটি সুস্থ জীবনযাপন, শৃঙ্খলা, ঐক্য এবং সামাজিক সম্প্রীতির এক অনন্য উদ্যোগ। আসুন, দৌড়ের মাধ্যমে গড়ে তুলি সুস্থ ও সচেতন সমাজ।',
 		'race_categories' => '',
 		'registration_fee' => '',
+		'default_payment_status' => 'unpaid',
 		'min_age'      => '',
 		'tshirt_sizes' => 'S, M, L, XL, XXL',
 		'reg_open'     => 1,
@@ -45,6 +46,8 @@ function bmw_save_settings( array $in ) {
 	$text = [ 'event_name','organizer','tagline','event_year','event_date','reporting_time','start_time','start_point','finish_point',
 		'registration_fee','min_age','tshirt_sizes','contact_email','contact_phone','contact_address','reg_prefix','bib_prefix' ];
 	foreach ( $text as $k ) $out[ $k ] = sanitize_text_field( wp_unslash( $in[ $k ] ?? '' ) );
+	$default_payment_status = sanitize_key( $in['default_payment_status'] ?? '' );
+	$out['default_payment_status'] = array_key_exists( $default_payment_status, bmw_pay_statuses() ) ? $default_payment_status : 'unpaid';
 	foreach ( [ 'description','about_bn','race_categories','footer_text' ] as $k ) $out[ $k ] = sanitize_textarea_field( wp_unslash( $in[ $k ] ?? '' ) );
 	foreach ( [ 'facebook','instagram','youtube','hero_video_url' ] as $k ) $out[ $k ] = esc_url_raw( wp_unslash( $in[ $k ] ?? '' ) );
 	foreach ( [ 'reg_start','bib_start','reg_pad','logo_id','favicon_id','hero_id','hero_video_id','about_image_id','form_docx_id','form_pdf_id' ] as $k ) $out[ $k ] = absint( $in[ $k ] ?? 0 );

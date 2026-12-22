@@ -3,8 +3,11 @@ $code = isset( $_GET['code'] ) ? sanitize_text_field( wp_unslash( $_GET['code'] 
 $r = $code ? bmw_verify_lookup( $code ) : null;
 ?>
 <section class="section"><div class="wrap narrow"><h1><?php the_title(); ?></h1>
-<form method="get" class="verify"><label for="code">Verification code from your receipt</label><br>
-<input id="code" name="code" value="<?php echo esc_attr( $code ); ?>" required style="padding:10px;min-width:280px"> <button class="btn btn-red" type="submit">Verify</button></form>
+<form method="get" class="verify-form">
+<label for="code">Verification code from your receipt</label>
+<input id="code" name="code" value="<?php echo esc_attr( $code ); ?>" required autocomplete="off">
+<button class="btn btn-red" type="submit">Verify</button>
+</form>
 <?php if ( false === $r ) : ?><p class="note">Too many attempts. Please try again in a few minutes.</p>
 <?php elseif ( $code && ! $r ) : ?><p class="note">No registration matches this code.</p>
 <?php elseif ( $r ) : ?>

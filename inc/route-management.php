@@ -103,25 +103,26 @@ function bmw_page_route() {
 	if ( ! current_user_can( 'bmw_manage_routes' ) ) wp_die( 'Not allowed.', 403 );
 	$stops = bmw_route_stops(); $geo = get_option( 'bmw_route_geometry' );
 	$fresh = $geo && ( $geo['hash'] ?? '' ) === bmw_route_hash( $stops );
-	echo '<div class="wrap">'; bmw_notices(); echo '<h1>Marathon route</h1>';
+	echo '<div class="wrap">'; bmw_notices();
+	bmw_admin_header( 'Marathon route', 'Verify checkpoints, map coordinates and prepare the public race route.' );
 	echo '<p>Enter verified coordinates for each stop, or click "Pick on map" and click the exact location. Tick "Verified" only after you have checked the point on the ground or on an official source. Unverified stops show the route as provisional on the website.</p>';
 	echo '<p><strong>Road route:</strong> ' . ( $fresh ? esc_html( round( $geo['distance_m'] / 1000, 2 ) . ' km, fetched ' . $geo['fetched_at'] ) : 'not fetched, or out of date after a coordinate change.' ) . '</p>';
-	echo '<div id="bmw-admin-map" style="height:380px;max-width:1000px;margin:10px 0;border:1px solid #c3c4c7"></div>';
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="bmw_save_route">'; wp_nonce_field( 'bmw_save_route' );
-	echo '<table class="widefat striped" id="bmw-stops" style="max-width:1200px"><thead><tr><th>Order</th><th>Name</th><th>Description</th><th>Latitude</th><th>Longitude</th><th>Marker</th><th>Verified</th><th></th></tr></thead><tbody>';
+	echo '<div class="bmw-admin-map mb-4"><div id="bmw-admin-map"></div></div>';
+	echo '<div class="card bmw-admin-card"><div class="card-body"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="bmw_save_route">'; wp_nonce_field( 'bmw_save_route' );
+	echo '<table class="widefat striped table table-hover align-middle" id="bmw-stops"><thead><tr><th>Order</th><th>Name</th><th>Description</th><th>Latitude</th><th>Longitude</th><th>Marker</th><th>Verified</th><th></th></tr></thead><tbody>';
 	foreach ( $stops as $i => $s ) bmw_stop_row( $i, $s );
-	echo '</tbody></table><p><button type="button" class="button" id="bmw-add-stop">Add location</button> <button class="button button-primary">Save route</button> ';
-	echo '<button type="button" class="button" id="bmw-fetch-road">Fetch road route and distance</button> <span id="bmw-road-msg"></span></p></form>';
+	echo '</tbody></table><p><button type="button" class="btn btn-outline-secondary" id="bmw-add-stop">Add location</button> <button class="btn btn-primary">Save route</button> ';
+	echo '<button type="button" class="btn btn-outline-secondary" id="bmw-fetch-road">Fetch road route and distance</button> <span id="bmw-road-msg" class="ms-2 text-muted"></span></p></form></div></div>';
 	echo '<p class="description">The road route is requested from the public OSRM routing service (driving profile) through your browser, then stored on this site so visitors never depend on it. To force the route along a specific road (for example Pratapbagan Main Road on the return), add a location on that road before the finish.</p>';
 	echo '<script type="application/json" id="bmw-stops-json">' . wp_json_encode( array_map( fn( $s ) => [ 'name' => $s->name, 'lat' => $s->latitude, 'lng' => $s->longitude, 'type' => $s->marker_type ], $stops ) ) . '</script></div>';
 }
 
 function bmw_stop_row( $i, $s ) {
 	$n = 'stop[' . $i . ']';
-	echo '<tr><td><input type="hidden" name="' . $n . '[id]" value="' . (int) ( $s->id ?? 0 ) . '"><input type="number" step="0.1" class="small-text" name="' . $n . '[seq]" value="' . esc_attr( $s->sequence_no ?? $i + 1 ) . '"></td>';
-	echo '<td><input name="' . $n . '[name]" value="' . esc_attr( $s->name ?? '' ) . '" class="regular-text"></td><td><input name="' . $n . '[desc]" value="' . esc_attr( $s->description ?? '' ) . '"></td>';
-	echo '<td><input name="' . $n . '[lat]" class="lat" size="11" value="' . esc_attr( $s->latitude ?? '' ) . '"></td><td><input name="' . $n . '[lng]" class="lng" size="11" value="' . esc_attr( $s->longitude ?? '' ) . '"></td>';
-	echo '<td><select name="' . $n . '[type]">'; foreach ( [ 'start' => 'Start', 'via' => 'Via', 'finish' => 'Finish' ] as $v => $l ) echo '<option value="' . $v . '"' . selected( $s->marker_type ?? 'via', $v, false ) . '>' . $l . '</option>'; echo '</select></td>';
-	echo '<td><input type="checkbox" name="' . $n . '[verified]" value="1"' . checked( empty( $s->is_provisional ) && isset( $s->id ), true, false ) . '></td>';
-	echo '<td><button type="button" class="button pick">Pick on map</button> <label><input type="checkbox" name="' . $n . '[remove]" value="1"> Remove</label></td></tr>';
+	echo '<tr><td><input type="hidden" name="' . $n . '[id]" value="' . (int) ( $s->id ?? 0 ) . '"><input type="number" step="0.1" class="form-control form-control-sm" name="' . $n . '[seq]" value="' . esc_attr( $s->sequence_no ?? $i + 1 ) . '"></td>';
+	echo '<td><input name="' . $n . '[name]" value="' . esc_attr( $s->name ?? '' ) . '" class="form-control form-control-sm"></td><td><input class="form-control form-control-sm" name="' . $n . '[desc]" value="' . esc_attr( $s->description ?? '' ) . '"></td>';
+	echo '<td><input class="form-control form-control-sm lat" name="' . $n . '[lat]" size="11" value="' . esc_attr( $s->latitude ?? '' ) . '"></td><td><input class="form-control form-control-sm lng" name="' . $n . '[lng]" size="11" value="' . esc_attr( $s->longitude ?? '' ) . '"></td>';
+	echo '<td><select class="form-select form-select-sm" name="' . $n . '[type]">'; foreach ( [ 'start' => 'Start', 'via' => 'Via', 'finish' => 'Finish' ] as $v => $l ) echo '<option value="' . $v . '"' . selected( $s->marker_type ?? 'via', $v, false ) . '>' . $l . '</option>'; echo '</select></td>';
+	echo '<td><input type="checkbox" class="form-check-input" name="' . $n . '[verified]" value="1"' . checked( empty( $s->is_provisional ) && isset( $s->id ), true, false ) . '></td>';
+	echo '<td><button type="button" class="btn btn-outline-secondary pick">Pick on map</button> <label><input type="checkbox" class="form-check-input" name="' . $n . '[remove]" value="1"> Remove</label></td></tr>';
 }

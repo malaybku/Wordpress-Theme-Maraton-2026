@@ -4,6 +4,32 @@
   window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
   var t = document.querySelector('.nav-toggle'), n = document.getElementById('primaryNav');
   if (t) t.addEventListener('click', function () { var o = n.classList.toggle('open'); t.setAttribute('aria-expanded', o); });
+  var authForms = document.querySelectorAll('.participant-auth-grid form');
+  if (authForms.length && window.BMW && BMW.authNonceUrl && window.fetch) {
+    var refreshAuthNonce = function () {
+      return fetch(BMW.authNonceUrl + '?action=bmw_refresh_auth_nonce', { credentials: 'same-origin', cache: 'no-store' })
+        .then(function (response) { return response.ok ? response.json() : false; })
+        .then(function (result) {
+          if (!result || !result.success || !result.data) return false;
+          authForms.forEach(function (form) {
+            var action = form.querySelector('input[name="action"]');
+            var field = form.querySelector('input[name="_wpnonce"]');
+            var key = action && 'bmw_participant_login' === action.value ? 'login' : 'register';
+            if (field && result.data[key]) field.value = result.data[key];
+          });
+          return true;
+        })
+        .catch(function () { return false; });
+    };
+    authForms.forEach(function (form) {
+      form.addEventListener('submit', function (event) {
+        event.preventDefault();
+        if (form.dataset.bmwSubmitting) return;
+        form.dataset.bmwSubmitting = 'true';
+        refreshAuthNonce().then(function () { form.submit(); });
+      });
+    });
+  }
   if (window.BMW && BMW.eventDate && document.getElementById('cd-d')) {
     var target = new Date(BMW.eventDate).getTime();
     var tick = function () {
@@ -29,6 +55,28 @@
     if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) { hv.pause(); hv.removeAttribute('autoplay'); }
     ht.addEventListener('click', function () { if (hv.paused) hv.play(); else hv.pause(); sync(); });
     hv.addEventListener('play', sync); hv.addEventListener('pause', sync); sync();
+  }
+  var headings = document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+  var reduceMotion = document.body.classList.contains('no-anim') || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (headings.length && !reduceMotion) {
+    if (!('IntersectionObserver' in window)) {
+      headings.forEach(function (heading) { heading.classList.add('bmw-heading-visible'); });
+    } else {
+      headings.forEach(function (heading) {
+        heading.classList.add('bmw-heading-pending');
+        var rect = heading.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) heading.classList.add('bmw-heading-initial');
+      });
+      var headingObserver = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (!entry.isIntersecting) return;
+          entry.target.classList.remove('bmw-heading-pending');
+          entry.target.classList.add('bmw-heading-visible');
+          headingObserver.unobserve(entry.target);
+        });
+      }, { threshold: 0.15 });
+      headings.forEach(function (heading) { headingObserver.observe(heading); });
+    }
   }
   // route timeline: arrows and mouse drag (scrollbar is hidden)
   var tw = document.querySelector('.htl-wrap');

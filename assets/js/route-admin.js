@@ -25,10 +25,10 @@
   });
   document.getElementById('bmw-add-stop').addEventListener('click', function () {
     var i = tbody.querySelectorAll('tr').length, n = 'stop[' + i + ']', tr = document.createElement('tr');
-    tr.innerHTML = '<td><input type="hidden" name="' + n + '[id]" value="0"><input type="number" step="0.1" class="small-text" name="' + n + '[seq]" value="' + (i + 1) + '"></td>' +
-      '<td><input class="regular-text" name="' + n + '[name]"></td><td><input name="' + n + '[desc]"></td><td><input class="lat" size="11" name="' + n + '[lat]"></td><td><input class="lng" size="11" name="' + n + '[lng]"></td>' +
-      '<td><select name="' + n + '[type]"><option value="start">Start</option><option value="via" selected>Via</option><option value="finish">Finish</option></select></td>' +
-      '<td><input type="checkbox" name="' + n + '[verified]" value="1"></td><td><button type="button" class="button pick">Pick on map</button> <label><input type="checkbox" name="' + n + '[remove]" value="1"> Remove</label></td>';
+    tr.innerHTML = '<td><input type="hidden" name="' + n + '[id]" value="0"><input type="number" step="0.1" class="form-control form-control-sm" name="' + n + '[seq]" value="' + (i + 1) + '"></td>' +
+      '<td><input class="form-control form-control-sm" name="' + n + '[name]"></td><td><input class="form-control form-control-sm" name="' + n + '[desc]"></td><td><input class="form-control form-control-sm lat" size="11" name="' + n + '[lat]"></td><td><input class="form-control form-control-sm lng" size="11" name="' + n + '[lng]"></td>' +
+      '<td><select class="form-select form-select-sm" name="' + n + '[type]"><option value="start">Start</option><option value="via" selected>Via</option><option value="finish">Finish</option></select></td>' +
+      '<td><input type="checkbox" class="form-check-input" name="' + n + '[verified]" value="1"></td><td><button type="button" class="btn btn-sm btn-outline-secondary pick">Pick on map</button> <label><input type="checkbox" class="form-check-input" name="' + n + '[remove]" value="1"> Remove</label></td>';
     tbody.appendChild(tr);
   });
   document.getElementById('bmw-fetch-road').addEventListener('click', function () {

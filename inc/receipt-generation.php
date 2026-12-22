@@ -25,12 +25,19 @@ add_action( 'admin_post_bmw_receipt', function () {
 	global $wpdb;
 	$id = absint( $_GET['id'] ?? 0 );
 	check_admin_referer( 'bmw_rc_' . $id );
-	if ( ! current_user_can( 'bmw_generate_receipts' ) ) wp_die( 'Not allowed.', 403 );
 	$p = bmw_participant( $id );
 	if ( ! $p ) wp_die( 'Participant not found.', 404 );
-	$regen = 'regen' === ( $_GET['op'] ?? '' );
+	$current = current_user_can( 'bmw_participant_portal' ) ? bmw_current_participant() : null;
+	$is_owner = $current && (int) $current['id'] === $id;
+	$can_manage = current_user_can( 'bmw_generate_receipts' );
+	if ( ! $can_manage && ! $is_owner ) wp_die( 'Not allowed.', 403 );
+	if ( $is_owner && 'approved' !== $p['registration_status'] ) wp_die( 'Your receipt will be available after approval.', 403 );
+	$regen = $can_manage && 'regen' === ( $_GET['op'] ?? '' );
 	$receipt = bmw_get_receipt( $id, $regen );
 	$pay = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}bmw_payments WHERE participant_id = %d ORDER BY id DESC LIMIT 1", $id ) );
+	$photo = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$wpdb->prefix}bmw_documents WHERE participant_id = %d AND document_type = 'photo' ORDER BY id DESC LIMIT 1", $id ) );
+	$photo_url = $photo && ( $can_manage && current_user_can( 'bmw_view_documents' ) || $is_owner ) ? bmw_doc_link( $photo->id ) : '';
+	$back_url = $is_owner ? bmw_participants_page_url() : admin_url( 'admin.php?page=' . BMW_PAGE . '&action=view&id=' . $id );
 	bmw_audit( $regen ? 'receipt_regenerated' : 'receipt_viewed', 'participant', $id, $receipt->receipt_number );
 	nocache_headers();
 	header( 'X-Robots-Tag: noindex' );
@@ -101,18 +108,29 @@ function bmw_page_receipts() {
 	if ( ! current_user_can( 'bmw_generate_receipts' ) ) wp_die( 'Not allowed.', 403 );
 	global $wpdb; $p = $wpdb->prefix . 'bmw_';
 	$rows = $wpdb->get_results( "SELECT r.*, pt.full_name, pt.registration_id FROM {$p}receipts r JOIN {$p}participants pt ON pt.id = r.participant_id ORDER BY r.id DESC LIMIT 200" );
-	echo '<div class="wrap"><h1>Receipts</h1><table class="widefat striped"><thead><tr><th>Receipt</th><th>Registration ID</th><th>Name</th><th>Generated</th><th></th></tr></thead><tbody>';
+	echo '<div class="wrap">';
+	bmw_admin_header( 'Receipts', 'Open, print or regenerate participant receipts.' );
+	bmw_admin_card_start( 'Receipt registry' );
+	echo '<table class="widefat striped table table-hover align-middle"><thead><tr><th>Receipt</th><th>Registration ID</th><th>Name</th><th>Generated</th><th></th></tr></thead><tbody>';
 	foreach ( $rows as $r ) echo '<tr><td>' . esc_html( $r->receipt_number ) . '</td><td>' . esc_html( $r->registration_id ) . '</td><td>' . esc_html( $r->full_name ) . '</td><td>' . esc_html( $r->generated_at ) . '</td><td><a target="_blank" href="' . esc_url( bmw_receipt_url( $r->participant_id ) ) . '">Open / print</a> | <a target="_blank" href="' . esc_url( bmw_receipt_url( $r->participant_id, 'regen' ) ) . '">Regenerate</a></td></tr>';
 	if ( ! $rows ) echo '<tr><td colspan="5">No receipts yet. Open a participant and click Generate receipt.</td></tr>';
-	echo '</tbody></table></div>';
+	echo '</tbody></table>';
+	bmw_admin_card_end();
+	echo '</div>';
 }
 
 function bmw_page_payments() {
 	if ( ! current_user_can( 'bmw_view_participants' ) ) wp_die( 'Not allowed.', 403 );
 	global $wpdb; $p = $wpdb->prefix . 'bmw_';
 	$rows = $wpdb->get_results( "SELECT y.*, pt.full_name, pt.registration_id FROM {$p}payments y JOIN {$p}participants pt ON pt.id = y.participant_id ORDER BY y.id DESC LIMIT 200" );
-	echo '<div class="wrap"><h1>Payments</h1><p>Record a payment from the participant page.</p><table class="widefat striped"><thead><tr><th>Registration ID</th><th>Name</th><th>Amount</th><th>Method</th><th>Transaction ID</th><th>Status</th><th>Date</th></tr></thead><tbody>';
-	foreach ( $rows as $r ) echo '<tr><td>' . esc_html( $r->registration_id ) . '</td><td>' . esc_html( $r->full_name ) . '</td><td>' . esc_html( $r->amount ) . '</td><td>' . esc_html( $r->method ) . '</td><td>' . esc_html( $r->transaction_id ) . '</td><td>' . esc_html( $r->status ) . '</td><td>' . esc_html( $r->paid_at ) . '</td></tr>';
+	echo '<div class="wrap">';
+	bmw_admin_header( 'Payments', 'Review payment records and transaction details.' );
+	echo '<p class="text-muted">Record a payment from the participant page.</p>';
+	bmw_admin_card_start( 'Payment history' );
+	echo '<table class="widefat striped table table-hover align-middle"><thead><tr><th>Registration ID</th><th>Name</th><th>Amount</th><th>Method</th><th>Transaction ID</th><th>Status</th><th>Date</th></tr></thead><tbody>';
+	foreach ( $rows as $r ) echo '<tr><td>' . esc_html( $r->registration_id ) . '</td><td>' . esc_html( $r->full_name ) . '</td><td>' . esc_html( $r->amount ) . '</td><td>' . esc_html( $r->method ) . '</td><td>' . esc_html( $r->transaction_id ) . '</td><td>' . bmw_admin_badge( ucfirst( $r->status ), $r->status ) . '</td><td>' . esc_html( $r->paid_at ) . '</td></tr>';
 	if ( ! $rows ) echo '<tr><td colspan="7">No payments recorded.</td></tr>';
-	echo '</tbody></table></div>';
+	echo '</tbody></table>';
+	bmw_admin_card_end();
+	echo '</div>';
 }

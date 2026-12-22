@@ -1,0 +1,826 @@
+body.bmw-admin {
+	--bmw-navy: #101828;
+	--bmw-blue: #182eab;
+	--bmw-green: #62c52b;
+	--bmw-ink: #1e293b;
+	--bmw-muted: #64748b;
+	--bmw-line: #e2e8f0;
+	--bmw-surface: #f4f7fb;
+	background: var(--bmw-surface);
+	color: var(--bmw-ink);
+}
+
+body.bmw-admin #wpadminbar {
+	background: #0b1220;
+}
+
+body.bmw-admin #wpadminbar .ab-item,
+body.bmw-admin #wpadminbar a,
+body.bmw-admin #wpadminbar .ab-icon {
+	color: #e2e8f0;
+}
+
+body.bmw-admin #adminmenuwrap,
+body.bmw-admin #adminmenu {
+	background: var(--bmw-navy);
+}
+
+body.bmw-admin #adminmenu a {
+	color: #cbd5e1;
+}
+
+body.bmw-admin #adminmenu .wp-has-submenu a.top,
+body.bmw-admin #adminmenu .wp-has-current-submenu a.top,
+body.bmw-admin #adminmenu .current a.menu-top {
+	color: #fff;
+	background: #162238;
+}
+
+body.bmw-admin #adminmenu .wp-has-submenu.current a.top,
+body.bmw-admin #adminmenu .wp-has-current-submenu.current a.top {
+	background: var(--bmw-blue);
+}
+
+body.bmw-admin #adminmenu .wp-submenu {
+	background: #162238;
+	box-shadow: none;
+}
+
+body.bmw-admin #adminmenu .wp-submenu a {
+	color: #cbd5e1;
+}
+
+body.bmw-admin #adminmenu .wp-submenu a:hover,
+body.bmw-admin #adminmenu .wp-submenu a.current {
+	color: #fff;
+	background: #223252;
+}
+
+body.bmw-admin #adminmenu .wp-menu-separator {
+	background: #334155;
+}
+
+body.bmw-admin #adminmenu .dashicons,
+body.bmw-admin #adminmenu .wp-menu-name {
+	color: inherit;
+}
+
+body.bmw-admin #wpbody {
+	background: var(--bmw-surface);
+}
+
+body.bmw-admin #wpbody-content {
+	padding-bottom: 24px;
+}
+
+body.bmw-admin #wpbody-content .wrap {
+	width: 100%;
+	max-width: 1600px;
+	margin: 0;
+	padding: 30px 34px 48px;
+	box-sizing: border-box;
+}
+
+body.bmw-admin .bmw-admin-header {
+	position: relative;
+	overflow: hidden;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 24px;
+	margin: 0 0 26px;
+	padding: 30px 32px;
+	border-radius: 18px;
+	background: linear-gradient(120deg, #101828 0%, #182e70 58%, #182eab 100%);
+	box-shadow: 0 12px 30px rgba(16, 24, 40, .16);
+	color: #fff;
+}
+
+body.bmw-admin .bmw-admin-header::after {
+	position: absolute;
+	right: -70px;
+	bottom: -110px;
+	width: 280px;
+	height: 280px;
+	border: 42px solid rgba(98, 197, 43, .16);
+	border-radius: 50%;
+	content: "";
+	pointer-events: none;
+}
+
+body.bmw-admin .bmw-admin-header-copy,
+body.bmw-admin .bmw-admin-header-actions {
+	position: relative;
+	z-index: 1;
+}
+
+body.bmw-admin .bmw-admin-eyebrow {
+	margin-bottom: 8px;
+	color: #a5f3a0;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: .14em;
+	text-transform: uppercase;
+}
+
+body.bmw-admin .bmw-admin-eyebrow span {
+	margin: 0 7px;
+	color: #94a3b8;
+}
+
+body.bmw-admin #wpbody-content .bmw-admin-title {
+	margin: 0;
+	padding: 0;
+	color: #fff;
+	font-size: clamp(25px, 3vw, 34px);
+	font-weight: 750;
+	letter-spacing: -.025em;
+	line-height: 1.15;
+}
+
+body.bmw-admin .bmw-admin-subtitle {
+	max-width: 760px;
+	margin: 9px 0 0;
+	color: #d5def0;
+	font-size: 14px;
+	line-height: 1.6;
+}
+
+body.bmw-admin .bmw-admin-header-actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 9px;
+}
+
+body.bmw-admin .bmw-admin-header-actions .btn {
+	white-space: nowrap;
+}
+
+body.bmw-admin .bmw-admin-header-actions .btn-light {
+	border-color: #fff;
+	color: #182e70;
+}
+
+body.bmw-admin .bmw-admin-header-actions .btn-outline-light {
+	border-color: rgba(255, 255, 255, .65);
+	color: #fff;
+}
+
+body.bmw-admin .row > * {
+	min-width: 0;
+}
+
+body.bmw-admin #wpbody-content .card {
+	width: 100%;
+	max-width: none;
+	min-width: 0;
+	margin-top: 0;
+	padding: 0;
+	border: 1px solid var(--bmw-line);
+	border-radius: 14px;
+	box-shadow: 0 5px 18px rgba(15, 23, 42, .045);
+	box-sizing: border-box;
+}
+
+body.bmw-admin .card-header {
+	padding: 19px 24px;
+	border-bottom-color: var(--bmw-line);
+	border-radius: 14px 14px 0 0 !important;
+}
+
+body.bmw-admin .card-body {
+	min-width: 0;
+	padding: 24px;
+}
+
+body.bmw-admin .bmw-admin-card {
+	margin-bottom: 24px;
+}
+
+body.bmw-admin .bmw-admin-card-heading p {
+	color: var(--bmw-muted);
+	font-size: 13px;
+}
+
+body.bmw-admin .bmw-admin-card .card-header h2,
+body.bmw-admin .card-header h2 {
+	color: var(--bmw-ink);
+	font-weight: 700;
+}
+
+body.bmw-admin .bmw-admin-section {
+	margin: 26px 0 14px;
+	color: var(--bmw-ink);
+	font-size: 18px;
+	font-weight: 700;
+}
+
+body.bmw-admin .text-muted,
+body.bmw-admin .form-text {
+	color: var(--bmw-muted) !important;
+}
+
+body.bmw-admin .bmw-admin-stat {
+	height: 100%;
+	min-width: 0;
+	padding: 22px;
+	border: 1px solid var(--bmw-line);
+	border-radius: 14px;
+	background: #fff;
+	box-shadow: 0 5px 18px rgba(15, 23, 42, .045);
+}
+
+body.bmw-admin .bmw-admin-stat-top {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+}
+
+body.bmw-admin .bmw-admin-stat-label {
+	color: var(--bmw-muted);
+	font-size: 12px;
+	font-weight: 700;
+	letter-spacing: .06em;
+	text-transform: uppercase;
+}
+
+body.bmw-admin .bmw-admin-stat-icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 38px;
+	height: 38px;
+	border-radius: 10px;
+	background: #eef2ff;
+	color: var(--bmw-blue);
+	font-size: 20px;
+}
+
+body.bmw-admin .bmw-admin-stat-value {
+	display: block;
+	margin-top: 16px;
+	color: var(--bmw-navy);
+	font-size: 32px;
+	font-weight: 750;
+	letter-spacing: -.04em;
+	line-height: 1;
+}
+
+body.bmw-admin .bmw-admin-stat-foot {
+	margin: 10px 0 0;
+	color: var(--bmw-muted);
+	font-size: 13px;
+}
+
+body.bmw-admin .bmw-admin-quick-link {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 13px 0;
+	border-bottom: 1px solid var(--bmw-line);
+	color: var(--bmw-blue);
+	font-weight: 600;
+	text-decoration: none;
+}
+
+body.bmw-admin .bmw-admin-quick-link:last-child {
+	border-bottom: 0;
+}
+
+body.bmw-admin .bmw-admin-quick-link:hover {
+	color: #101828;
+}
+
+body.bmw-admin .btn {
+	border-radius: 8px;
+	font-size: 13px;
+	font-weight: 650;
+	padding: 9px 15px;
+}
+
+body.bmw-admin .btn-primary {
+	border-color: var(--bmw-blue);
+	background: var(--bmw-blue);
+}
+
+body.bmw-admin .btn-primary:hover,
+body.bmw-admin .btn-primary:focus {
+	border-color: #101f82;
+	background: #101f82;
+}
+
+body.bmw-admin .btn-outline-secondary {
+	border-color: #cbd5e1;
+	color: #475569;
+}
+
+body.bmw-admin .btn-outline-secondary:hover {
+	border-color: #94a3b8;
+	background: #f1f5f9;
+	color: #1e293b;
+}
+
+body.bmw-admin .button,
+body.bmw-admin .button-primary,
+body.bmw-admin .page-title-action {
+	border-radius: 8px;
+	font-weight: 600;
+}
+
+body.bmw-admin .button,
+body.bmw-admin .button-primary {
+	min-height: 34px;
+	padding: 5px 13px;
+}
+
+body.bmw-admin .button-primary {
+	border-color: var(--bmw-blue);
+	background: var(--bmw-blue);
+}
+
+body.bmw-admin .button-primary:hover {
+	border-color: #101f82;
+	background: #101f82;
+}
+
+body.bmw-admin .page-title-action {
+	display: inline-block;
+	margin-left: 8px;
+	padding: 7px 13px;
+	border: 1px solid var(--bmw-blue);
+	background: var(--bmw-blue);
+	color: #fff;
+	line-height: 1.4;
+	text-decoration: none;
+	vertical-align: middle;
+}
+
+body.bmw-admin .page-title-action:hover {
+	background: #101f82;
+	color: #fff;
+}
+
+body.bmw-admin .form-label,
+body.bmw-admin .form-table th {
+	color: #334155;
+	font-size: 13px;
+	font-weight: 650;
+}
+
+body.bmw-admin .form-label {
+	margin-bottom: 7px;
+}
+
+body.bmw-admin .form-control,
+body.bmw-admin .form-select {
+	min-height: 42px;
+	border-color: #cbd5e1;
+	border-radius: 8px;
+	font-size: 14px;
+}
+
+body.bmw-admin textarea.form-control {
+	min-height: auto;
+}
+
+body.bmw-admin .form-control:focus,
+body.bmw-admin .form-select:focus {
+	border-color: #7183e8;
+	box-shadow: 0 0 0 .2rem rgba(24, 46, 171, .12);
+}
+
+body.bmw-admin .form-check-input:checked {
+	border-color: var(--bmw-blue);
+	background-color: var(--bmw-blue);
+}
+
+body.bmw-admin .form-check-label {
+	color: #334155;
+	font-size: 14px;
+}
+
+body.bmw-admin .form-table {
+	margin-top: 0;
+}
+
+body.bmw-admin .form-table th,
+body.bmw-admin .form-table td {
+	padding: 15px 12px;
+	border-bottom: 1px solid #edf1f7;
+	vertical-align: top;
+}
+
+body.bmw-admin .form-table tr:last-child th,
+body.bmw-admin .form-table tr:last-child td {
+	border-bottom: 0;
+}
+
+body.bmw-admin .form-table th {
+	width: 220px;
+}
+
+body.bmw-admin .form-table input.regular-text,
+body.bmw-admin .form-table input.small-text,
+body.bmw-admin .form-table select,
+body.bmw-admin .form-table textarea,
+body.bmw-admin #bmw-stops input:not([type="checkbox"]),
+body.bmw-admin #bmw-stops select,
+body.bmw-admin #bmw-gl input:not([type="checkbox"]) {
+	border: 1px solid #cbd5e1;
+	border-radius: 7px;
+	background: #fff;
+	color: var(--bmw-ink);
+}
+
+body.bmw-admin .form-table input.regular-text,
+body.bmw-admin .form-table select,
+body.bmw-admin .form-table textarea {
+	width: 100%;
+	max-width: 560px;
+	min-height: 40px;
+	padding: 8px 11px;
+}
+
+body.bmw-admin .form-table input.small-text {
+	max-width: 130px;
+	padding: 7px 9px;
+}
+
+body.bmw-admin .form-table input[type="checkbox"],
+body.bmw-admin #bmw-stops input[type="checkbox"],
+body.bmw-admin #bmw-gl input[type="checkbox"] {
+	width: 17px;
+	height: 17px;
+	accent-color: var(--bmw-blue);
+}
+
+body.bmw-admin .form-table input[type="file"] {
+	max-width: 100%;
+}
+
+body.bmw-admin .form-table .description {
+	margin: 7px 0 0;
+	color: var(--bmw-muted);
+	font-size: 12px;
+}
+
+body.bmw-admin .table,
+body.bmw-admin .widefat {
+	margin-bottom: 0;
+	border-color: var(--bmw-line);
+	color: var(--bmw-ink);
+}
+
+body.bmw-admin .table > :not(caption) > * > *,
+body.bmw-admin .widefat th,
+body.bmw-admin .widefat td {
+	padding: 13px 15px;
+	border-bottom-color: #e9eef5;
+	vertical-align: middle;
+}
+
+body.bmw-admin .table thead th,
+body.bmw-admin .widefat thead th {
+	background: #f8fafc;
+	color: #475569;
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: .045em;
+	text-transform: uppercase;
+	white-space: nowrap;
+}
+
+body.bmw-admin .table tbody tr:hover,
+body.bmw-admin .widefat.striped tbody tr:nth-child(odd) {
+	background: #f8fafc;
+}
+
+body.bmw-admin .table-responsive {
+	width: 100%;
+	max-width: 100%;
+	border: 1px solid var(--bmw-line);
+	border-radius: 10px;
+}
+
+body.bmw-admin .table-responsive > .table,
+body.bmw-admin .table-responsive > .widefat {
+	border: 0;
+	border-radius: 0;
+}
+
+body.bmw-admin .table-responsive > .table thead th,
+body.bmw-admin .table-responsive > .widefat thead th {
+	border-top: 0;
+}
+
+body.bmw-admin .badge {
+	font-size: 11px;
+	font-weight: 700;
+	letter-spacing: .02em;
+	padding: 6px 10px;
+}
+
+body.bmw-admin .text-bg-warning {
+	color: #573b00 !important;
+}
+
+body.bmw-admin .alert,
+body.bmw-admin .notice {
+	border: 0;
+	border-radius: 10px;
+	box-shadow: 0 3px 12px rgba(15, 23, 42, .04);
+}
+
+body.bmw-admin .alert {
+	padding: 14px 18px;
+}
+
+body.bmw-admin .notice {
+	margin: 0 0 20px;
+	padding: 13px 16px;
+}
+
+body.bmw-admin .notice p {
+	margin: 0;
+}
+
+body.bmw-admin .tablenav {
+	height: auto;
+	margin: 18px 0 0;
+	padding: 0;
+}
+
+body.bmw-admin .tablenav .tablenav-pages {
+	margin: 0;
+}
+
+body.bmw-admin .pagination,
+body.bmw-admin .page-numbers {
+	gap: 5px;
+}
+
+body.bmw-admin .page-numbers {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-width: 34px;
+	height: 34px;
+	margin: 0 3px;
+	border: 1px solid var(--bmw-line);
+	border-radius: 7px;
+	background: #fff;
+	color: #475569;
+	text-decoration: none;
+}
+
+body.bmw-admin .page-numbers.current {
+	border-color: var(--bmw-blue);
+	background: var(--bmw-blue);
+	color: #fff;
+}
+
+body.bmw-admin .bmw-admin-map {
+	overflow: hidden;
+	height: 420px;
+	border: 1px solid var(--bmw-line);
+	border-radius: 12px;
+}
+
+body.bmw-admin .bmw-admin-map #bmw-admin-map {
+	width: 100%;
+	height: 100%;
+	margin: 0;
+	border: 0;
+}
+
+body.bmw-admin .bmw-admin-report-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+	gap: 20px;
+}
+
+body.bmw-admin .bmw-admin-report-card {
+	padding: 20px;
+	border: 1px solid var(--bmw-line);
+	border-radius: 12px;
+	background: #fff;
+}
+
+body.bmw-admin .bmw-admin-report-card h3 {
+	margin: 0 0 16px;
+	color: var(--bmw-ink);
+	font-size: 16px;
+	font-weight: 700;
+}
+
+body.bmw-admin .bmw-admin-muted-box {
+	padding: 18px;
+	border: 1px dashed #cbd5e1;
+	border-radius: 10px;
+	background: #f8fafc;
+	color: var(--bmw-muted);
+}
+
+body.bmw-admin .bmw-admin-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+body.bmw-admin .bmw-admin-list li {
+	padding: 12px 0;
+	border-bottom: 1px solid var(--bmw-line);
+}
+
+body.bmw-admin .bmw-admin-list li:last-child {
+	border-bottom: 0;
+}
+
+body.bmw-admin #bmw-gl {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+	gap: 14px;
+	max-width: none;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+body.bmw-admin #bmw-gl .bmw-g {
+	display: grid;
+	grid-template-columns: 80px 1fr;
+	gap: 10px;
+	padding: 14px;
+	border: 1px solid var(--bmw-line);
+	border-radius: 12px;
+	background: #fff;
+}
+
+body.bmw-admin #bmw-gl .bmw-g img {
+	grid-row: span 3;
+	width: 80px;
+	height: 80px;
+	border-radius: 8px;
+}
+
+body.bmw-admin #bmw-gl .bmw-g input:not([type="hidden"]):not([type="checkbox"]) {
+	width: 100%;
+	min-height: 36px;
+	padding: 6px 9px;
+}
+
+body.bmw-admin #bmw-gl .bmw-g .button {
+	justify-self: start;
+}
+
+body.bmw-admin .bmw-admin-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+body.bmw-admin .bmw-admin-actions .btn {
+	margin: 0;
+}
+
+body.bmw-admin .bmw-admin-filter {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 10px;
+	padding: 18px;
+	border: 1px solid var(--bmw-line);
+	border-radius: 12px;
+	background: #fff;
+	box-shadow: 0 5px 18px rgba(15, 23, 42, .045);
+}
+
+body.bmw-admin .bmw-admin-filter .form-control {
+	flex: 1 1 220px;
+	width: auto;
+	min-width: 170px;
+}
+
+body.bmw-admin .bmw-admin-filter .form-select {
+	flex: 0 1 170px;
+	width: auto;
+	min-width: 140px;
+}
+
+body.bmw-admin .bmw-admin-filter input[type="number"] {
+	flex: 0 1 100px;
+	min-width: 80px;
+}
+
+body.bmw-admin .bmw-admin-filter .btn {
+	flex: 0 0 auto;
+}
+
+body.bmw-admin .card-body > h2 {
+	margin: 0 0 16px;
+	color: var(--bmw-ink);
+	font-size: 18px;
+	font-weight: 700;
+}
+
+body.bmw-admin .card-body > h2:not(:first-child) {
+	margin-top: 28px;
+}
+
+body.bmw-admin .card-body > p {
+	color: var(--bmw-muted);
+}
+
+body.bmw-admin .form-table input.form-control,
+body.bmw-admin .form-table select.form-select,
+body.bmw-admin .form-table textarea.form-control {
+	max-width: 560px;
+}
+
+body.bmw-admin .form-table input.form-control[type="number"] {
+	max-width: 180px;
+}
+
+body.bmw-admin .form-table .form-check-input {
+	float: none;
+	margin: 0 7px 0 0;
+}
+
+body.bmw-admin #bmw-gl .bmw-g label {
+	grid-column: 1 / -1;
+	color: var(--bmw-muted);
+	font-size: 13px;
+}
+
+body.bmw-admin #bmw-gl .bmw-g .form-check-input {
+	margin-right: 6px;
+}
+
+body.bmw-admin .bmw-admin-header-actions .btn-outline-light:hover {
+	background: #fff;
+	color: #182e70;
+}
+
+body.bmw-admin .dashicons {
+	line-height: 1;
+}
+
+@media (max-width: 782px) {
+	body.bmw-admin #wpbody-content .wrap {
+		padding: 20px 18px 36px;
+	}
+
+	body.bmw-admin .bmw-admin-header {
+		align-items: flex-start;
+		flex-direction: column;
+		padding: 24px 22px;
+	}
+
+	body.bmw-admin .bmw-admin-header-actions {
+		justify-content: flex-start;
+	}
+
+	body.bmw-admin .card-body {
+		padding: 18px;
+	}
+
+	body.bmw-admin .form-table th {
+		width: auto;
+	}
+
+	body.bmw-admin #bmw-gl {
+		grid-template-columns: 1fr;
+	}
+}
+
+@media print {
+	body.bmw-admin #wpadminbar,
+	body.bmw-admin #adminmenuwrap,
+	body.bmw-admin .bmw-admin-header-actions,
+	body.bmw-admin .button,
+	body.bmw-admin .btn {
+		display: none !important;
+	}
+
+	body.bmw-admin #wpbody,
+	body.bmw-admin #wpbody-content,
+	body.bmw-admin #wpbody-content .wrap {
+		margin: 0;
+		padding: 0;
+		background: #fff;
+	}
+
+	body.bmw-admin .bmw-admin-header {
+		box-shadow: none;
+		color: #000;
+		background: #fff;
+	}
+
+	body.bmw-admin #wpbody-content .bmw-admin-title,
+	body.bmw-admin .bmw-admin-subtitle {
+		color: #000;
+	}
+}

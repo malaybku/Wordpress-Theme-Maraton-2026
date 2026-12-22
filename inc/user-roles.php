@@ -17,5 +17,14 @@ function bmw_register_roles() {
 	add_role( 'bmw_registration_operator', 'BMW Registration Operator', [ 'read' => true,
 		'bmw_view_participants' => true, 'bmw_add_participants' => true, 'bmw_edit_participants' => true,
 		'bmw_upload_documents' => true, 'bmw_generate_receipts' => true, 'upload_files' => true ] );
+	add_role( 'bmw_participant', 'BMW Participant', [ 'read' => true, 'bmw_participant_portal' => true ] );
 	if ( $admin = get_role( 'administrator' ) ) foreach ( bmw_caps() as $c ) $admin->add_cap( $c );
 }
+
+add_filter( 'show_admin_bar', function ( $show ) {
+	$user = wp_get_current_user();
+	if ( $user->ID && in_array( 'bmw_participant', (array) $user->roles, true ) && ! current_user_can( 'bmw_view_participants' ) ) {
+		return false;
+	}
+	return $show;
+} );

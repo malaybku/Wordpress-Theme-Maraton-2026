@@ -28,17 +28,19 @@ add_action( 'admin_enqueue_scripts', function ( $hook ) { if ( 'bmw-marathon_pag
 function bmw_gallery_row( $id, $cat = '', $caption = '' ) {
 	$thumb = wp_get_attachment_image_url( $id, 'thumbnail' );
 	return '<li class="bmw-g"><input type="hidden" name="g[IDX][id]" value="' . (int) $id . '"><img src="' . esc_url( $thumb ) . '" alt="" width="80" height="80" style="object-fit:cover">'
-		. '<input name="g[IDX][cat]" placeholder="Category" value="' . esc_attr( $cat ) . '"> <input name="g[IDX][caption]" placeholder="Caption" value="' . esc_attr( $caption ) . '" class="regular-text"> '
-		. '<button type="button" class="button up">Up</button> <button type="button" class="button down">Down</button> <label><input type="checkbox" name="g[IDX][remove]" value="1"> Remove</label></li>';
+		. '<input class="form-control" name="g[IDX][cat]" placeholder="Category" value="' . esc_attr( $cat ) . '"> <input class="form-control" name="g[IDX][caption]" placeholder="Caption" value="' . esc_attr( $caption ) . '"> '
+		. '<button type="button" class="btn btn-sm btn-outline-secondary up">Up</button> <button type="button" class="btn btn-sm btn-outline-secondary down">Down</button> <label><input type="checkbox" class="form-check-input" name="g[IDX][remove]" value="1"> Remove</label></li>';
 }
 
 function bmw_page_gallery() {
 	if ( ! current_user_can( 'bmw_manage_gallery' ) ) wp_die( 'Not allowed.', 403 );
-	echo '<div class="wrap">'; bmw_notices(); echo '<h1>Gallery</h1><p>Add images from the media library, set a category and caption, and reorder with Up and Down. Save to publish.</p>';
-	echo '<form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="bmw_save_gallery">'; wp_nonce_field( 'bmw_save_gallery' );
-	echo '<ul id="bmw-gl" style="max-width:900px">';
+	echo '<div class="wrap">'; bmw_notices();
+	bmw_admin_header( 'Gallery', 'Curate the public event gallery with categories, captions and ordering.' );
+	echo '<p class="text-muted">Add images from the media library, set a category and caption, and reorder with Up and Down. Save to publish.</p>';
+	echo '<div class="card bmw-admin-card"><div class="card-body"><form method="post" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="bmw_save_gallery">'; wp_nonce_field( 'bmw_save_gallery' );
+	echo '<ul id="bmw-gl">';
 	foreach ( bmw_gallery_items() as $i => $it ) echo str_replace( 'IDX', (string) $i, bmw_gallery_row( $it['id'], $it['cat'], $it['caption'] ) );
-	echo '</ul><p><button type="button" class="button" id="bmw-gadd">Add images</button> <button class="button button-primary">Save gallery</button></p></form>';
+	echo '</ul><p><button type="button" class="btn btn-outline-secondary" id="bmw-gadd">Add images</button> <button class="btn btn-primary">Save gallery</button></p></form></div></div>';
 	$tpl = bmw_gallery_row( 0 );
 	?>
 	<script>
