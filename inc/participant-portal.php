@@ -172,6 +172,7 @@ function bmw_dashboard_field( $key, $label, $value, $type, $options = [], $requi
 			echo '<textarea class="dashboard-input" rows="4" name="' . esc_attr( $key ) . '" id="' . esc_attr( $id ) . '"' . $req . '>' . esc_textarea( $value ) . '</textarea>';
 		} else {
 			echo '<input class="dashboard-input" type="' . esc_attr( $type ) . '" name="' . esc_attr( $key ) . '" id="' . esc_attr( $id ) . '" value="' . esc_attr( $value ) . '"' . $req . '>';
+			if ( 'date_of_birth' === $key ) echo ' <strong id="bmw-age"></strong>';
 		}
 	}
 	echo '</div>';
@@ -233,14 +234,19 @@ function bmw_participant_dashboard() {
 	?>
 	<script>
 	(function(){
-	  var dob=document.getElementById('date_of_birth'),eventDate=<?php echo wp_json_encode( bmw_get( 'event_date' ) ?: '' ); ?>;
+	  var dob=document.getElementById('date_of_birth'),out=document.getElementById('bmw-age'),eventDate=<?php echo wp_json_encode( bmw_get( 'event_date' ) ?: '' ); ?>;
 	  var fields=['guardian_name','guardian_relationship','guardian_mobile','guardian_id_number','guardian_presence'];
 	  function toggleGuardian(){
 	    var minor=false;
-	    if(dob.value){var birth=new Date(dob.value+'T00:00:00'),on=eventDate?new Date(eventDate+'T00:00:00'):new Date(),age=on.getFullYear()-birth.getFullYear(),month=on.getMonth()-birth.getMonth();if(month<0||(month===0&&on.getDate()<birth.getDate()))age--;minor=age<18;}
+	    if(dob.value){
+	      var birth=new Date(dob.value+'T00:00:00'),on=eventDate?new Date(eventDate+'T00:00:00'):new Date(),age=on.getFullYear()-birth.getFullYear(),month=on.getMonth()-birth.getMonth();
+	      if(month<0||(month===0&&on.getDate()<birth.getDate()))age--;
+	      minor=age<18;
+	      if(out)out.textContent='Age '+age+(eventDate?' on event day':'')+(minor?' (minor: guardian details required)':'');
+	    }else if(out){out.textContent='';}
 	    fields.forEach(function(id){var field=document.getElementById(id);if(field)field.required=minor;});
 	  }
-	  if(dob){dob.addEventListener('change',toggleGuardian);toggleGuardian();}
+	  if(dob){dob.addEventListener('input',toggleGuardian);dob.addEventListener('change',toggleGuardian);toggleGuardian();}
 	})();
 	</script>
 	<?php
