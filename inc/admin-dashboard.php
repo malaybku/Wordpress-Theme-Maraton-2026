@@ -111,7 +111,11 @@ function bmw_page_settings() {
 	echo '<div class="row g-3">';
 	$f( 'reg_open', 'Registration open', 'checkbox' );
 	$f( 'race_categories', 'Race categories', 'textarea', 'One per line. Optional fee after a pipe, e.g. Name | 500' );
-	$f( 'registration_fee', 'Default registration fee' ); $f( 'min_age', 'Minimum age', 'number' ); $f( 'tshirt_sizes', 'T-shirt sizes' );
+	$f( 'registration_fee', 'Default registration fee' );
+	echo '<div class="col-12 col-md-6"><label class="form-label" for="f_default_payment_status">Default payment status</label><select class="form-select" id="f_default_payment_status" name="default_payment_status">';
+	foreach ( bmw_pay_statuses() as $value => $label ) echo '<option value="' . esc_attr( $value ) . '"' . selected( $s['default_payment_status'], $value, false ) . '>' . esc_html( $label ) . '</option>';
+	echo '</select><div class="form-text">Used for new participant registrations.</div></div>';
+	$f( 'min_age', 'Minimum age', 'number' ); $f( 'tshirt_sizes', 'T-shirt sizes' );
 	$f( 'reg_prefix', 'Registration ID prefix' ); $f( 'reg_start', 'Registration start number', 'number' ); $f( 'reg_pad', 'Registration digits', 'number' );
 	$f( 'bib_prefix', 'BIB prefix' ); $f( 'bib_start', 'BIB start number', 'number', 'Changing start numbers affects only new tables. Issued numbers never change.' );
 	echo '</div>'; bmw_admin_card_end();

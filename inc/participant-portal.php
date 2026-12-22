@@ -80,8 +80,7 @@ add_action( 'admin_post_bmw_participant_portal_save', function () {
 	$data = bmw_portal_collect();
 	$validation = array_merge( [ 'bib_number' => null, 'registration_fee' => null, 'admin_remarks' => null ], $current ?: [], $data );
 	$errors = bmw_validate( $validation, $id );
-	if ( empty( $data['email'] ) ) $errors[] = 'Email is required.';
-	elseif ( ! is_email( $data['email'] ) ) $errors[] = 'Email is not valid.';
+	if ( ! empty( $data['email'] ) && ! is_email( $data['email'] ) ) $errors[] = 'Email is not valid.';
 	if ( null !== $validation['age'] && $validation['age'] < 18 ) {
 		foreach ( [ 'guardian_name', 'guardian_relationship', 'guardian_mobile', 'guardian_id_number' ] as $key ) {
 			if ( empty( $data[ $key ] ) ) $errors[] = bmw_fields()[ $key ][0] . ' is required for participants under 18.';
@@ -104,7 +103,7 @@ add_action( 'admin_post_bmw_participant_portal_save', function () {
 		$data['registration_id'] = bmw_next_registration_id();
 		$data['bib_number'] = bmw_next_bib();
 		$data['registration_status'] = 'approved';
-		$data['payment_status'] = 'unpaid';
+		$data['payment_status'] = bmw_get( 'default_payment_status', 'unpaid' ) ?: 'unpaid';
 		$data['registration_fee'] = bmw_default_fee( $data['race_category'] );
 		$data['created_by'] = get_current_user_id();
 		$data['user_id'] = get_current_user_id();
@@ -136,7 +135,7 @@ add_action( 'admin_post_bmw_participant_portal_save', function () {
 	}
 	bmw_audit( $created ? 'participant_created' : 'participant_updated', 'participant', $id );
 	if ( $created ) do_action( 'bmw_participant_created', $id );
-	$mail_sent = bmw_portal_send_confirmation( $id, $created );
+	$mail_sent = empty( $data['email'] ) || bmw_portal_send_confirmation( $id, $created );
 	if ( $upload_errors ) $notice = [ 'warn', 'Saved, but some files were not uploaded: ' . implode( ' ', $upload_errors ) ];
 	elseif ( ! $mail_sent ) $notice = [ 'warn', 'Registration saved, but the confirmation email could not be sent.' ];
 	else $notice = [ 'success', $created ? 'Registration submitted and approved.' : 'Registration updated.' ];
@@ -211,7 +210,7 @@ function bmw_participant_dashboard() {
 	echo '<form method="post" enctype="multipart/form-data" action="' . esc_url( admin_url( 'admin-post.php' ) ) . '"><input type="hidden" name="action" value="bmw_participant_portal_save"><input type="hidden" name="id" value="' . $id . '">';
 	wp_nonce_field( 'bmw_participant_portal_save' );
 	echo '<section class="dashboard-card"><h2>Participant details</h2><p>Fields marked * are required.</p><div class="dashboard-grid">';
-	foreach ( bmw_portal_fields() as $key => $field ) bmw_dashboard_field( $key, $field[0], $current[ $key ] ?? '', $field[1], $field[4] ?? [], ! empty( $field[3] ) || 'email' === $key );
+	foreach ( bmw_portal_fields() as $key => $field ) bmw_dashboard_field( $key, $field[0], $current[ $key ] ?? '', $field[1], $field[4] ?? [], ! empty( $field[3] ) );
 	echo '</div></section>';
 	echo '<section class="dashboard-card"><h2>Guardian</h2><p>All guardian fields are required for participants under 18.</p><div class="dashboard-grid" id="bmw-portal-guardian">';
 	foreach ( bmw_portal_fields( true ) as $key => $field ) bmw_dashboard_field( $key, $field[0], $current[ $key ] ?? '', $field[1], $field[4] ?? [], false );

@@ -116,7 +116,7 @@ add_action( 'admin_post_bmw_save_participant', function () {
 		$d['registration_id'] = bmw_next_registration_id();
 		if ( empty( $d['bib_number'] ) ) $d['bib_number'] = bmw_next_bib();
 		$d['registration_status'] = $d['registration_status'] ?? 'pending';
-		$d['payment_status'] = $d['payment_status'] ?? 'unpaid';
+		$d['payment_status'] = $d['payment_status'] ?? ( bmw_get( 'default_payment_status', 'unpaid' ) ?: 'unpaid' );
 		$d['created_by'] = get_current_user_id();
 		$d['created_at'] = $d['updated_at'];
 		$ok = (bool) $wpdb->insert( $t, $d );
@@ -282,7 +282,7 @@ function bmw_screen_form( $id ) {
 	echo '<tr><th><label for="registration_fee">Registration fee</label></th><td><input type="number" step="0.01" class="form-control" name="registration_fee" id="registration_fee" value="' . esc_attr( $cur['registration_fee'] ?? '' ) . '"><p class="description">Blank uses the category or default fee.</p></td></tr>';
 	foreach ( [ 'registration_status' => [ 'Registration status', bmw_statuses() ], 'payment_status' => [ 'Payment status', bmw_pay_statuses() ] ] as $k => [ $l, $o ] ) {
 		if ( 'registration_status' === $k && ! current_user_can( 'bmw_approve_participants' ) ) continue;
-		$value = $cur[ $k ] ?? ( 'payment_status' === $k ? 'unpaid' : '' );
+		$value = $cur[ $k ] ?? ( 'payment_status' === $k ? ( bmw_get( 'default_payment_status', 'unpaid' ) ?: 'unpaid' ) : '' );
 		echo '<tr><th>' . esc_html( $l ) . '</th><td><select class="form-select" name="' . $k . '">'; foreach ( $o as $v => $lab ) echo '<option value="' . esc_attr( $v ) . '"' . selected( $value, $v, false ) . '>' . esc_html( $lab ) . '</option>'; echo '</select></td></tr>';
 	}
 	echo '<tr><th><label for="admin_remarks">Admin remarks</label></th><td><textarea class="form-control" rows="3" name="admin_remarks" id="admin_remarks">' . esc_textarea( $cur['admin_remarks'] ?? '' ) . '</textarea></td></tr></table>';
